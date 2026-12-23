@@ -51,7 +51,7 @@ final class NewsController extends Controller
     {
         $article = $this->news->findBySlug(new Slug($slug));
 
-        abort_if($article === null, 404);
+        abort_if($article === null || ! $article->isPublished(), 404);
 
         return view('public.news.show', ['article' => $article]);
     }

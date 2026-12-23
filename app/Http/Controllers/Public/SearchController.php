@@ -23,7 +23,6 @@ final class SearchController extends Controller
         // PostgreSQL rejects NUL bytes and invalid UTF-8.
         $query = is_string($query) ? trim(str_replace("\0", '', mb_scrub($query))) : '';
         $locale = app()->getLocale();
-        $vectorCol = 'search_vector_'.$locale;
         $langConf = match ($locale) {
             'ca' => 'catalan',
             'es' => 'spanish',
@@ -37,68 +36,15 @@ final class SearchController extends Controller
             $page = min(self::MAX_PAGE, max(1, (int) $request->query('page', 1)));
             $offset = ($page - 1) * self::PER_PAGE;
 
-            $unionSql = "
-                SELECT
-                    'news' AS source_type,
-                    id,
-                    (title->>'{$locale}') AS title,
-                    ts_headline(
-                        '{$langConf}',
-                        coalesce(title->>'{$locale}','') || ' ' || coalesce(excerpt->>'{$locale}','') || ' ' || coalesce(body->>'{$locale}',''),
-                        plainto_tsquery('{$langConf}', ?),
-                        'MaxWords=35,MinWords=15,StartSel=<mark>,StopSel=</mark>,HighlightAll=false'
-                    ) AS snippet,
-                    slug,
-                    ts_rank({$vectorCol}, plainto_tsquery('{$langConf}', ?)) AS rank
-                FROM news_articles
-                WHERE published = true
-                  AND deleted_at IS NULL
-                  AND {$vectorCol} @@ plainto_tsquery('{$langConf}', ?)
-
-                UNION ALL
-
-                SELECT
-                    'service' AS source_type,
-                    id,
-                    (name->>'{$locale}') AS title,
-                    ts_headline(
-                        '{$langConf}',
-                        coalesce(name->>'{$locale}','') || ' ' || coalesce(description->>'{$locale}',''),
-                        plainto_tsquery('{$langConf}', ?),
-                        'MaxWords=35,MinWords=15,StartSel=<mark>,StopSel=</mark>,HighlightAll=false'
-                    ) AS snippet,
-                    slug,
-                    ts_rank({$vectorCol}, plainto_tsquery('{$langConf}', ?)) AS rank
-                FROM services
-                WHERE active = true
-                  AND {$vectorCol} @@ plainto_tsquery('{$langConf}', ?)
-
-                UNION ALL
-
-                SELECT
-                    'page' AS source_type,
-                    id,
-                    (title->>'{$locale}') AS title,
-                    ts_headline(
-                        '{$langConf}',
-                        coalesce(title->>'{$locale}','') || ' ' || coalesce(content->>'{$locale}',''),
-                        plainto_tsquery('{$langConf}', ?),
-                        'MaxWords=35,MinWords=15,StartSel=<mark>,StopSel=</mark>,HighlightAll=false'
-                    ) AS snippet,
-                    slug,
-                    ts_rank({$vectorCol}, plainto_tsquery('{$langConf}', ?)) AS rank
-                FROM pages
-                WHERE published = true
-                  AND deleted_at IS NULL
-                  AND {$vectorCol} @@ plainto_tsquery('{$langConf}', ?)
-            ";
+            $sources = [
+                $this->sourceSql('news', 'news_articles', ['title', 'excerpt', 'body'], 'published = true AND deleted_at IS NULL', $locale, $langConf),
+                $this->sourceSql('service', 'services', ['name', 'description'], 'active = true', $locale, $langConf),
+                $this->sourceSql('page', 'pages', ['title', 'content'], 'published = true AND deleted_at IS NULL', $locale, $langConf),
+            ];
+            $unionSql = implode(' UNION ALL ', $sources);
 
             // Each source needs 3 bindings: ts_headline query, ts_rank query, WHERE @@ query
-            $bindings = [
-                $query, $query, $query, // news
-                $query, $query, $query, // service
-                $query, $query, $query, // page
-            ];
+            $bindings = array_fill(0, count($sources) * 3, $query);
 
             $total = DB::selectOne(
                 "SELECT COUNT(*) AS total FROM ({$unionSql}) AS combined",
@@ -125,5 +71,40 @@ final class SearchController extends Controller
             'query' => $query,
             'paginator' => $paginator,
         ]);
+    }
+
+    /**
+     * Searches the current text instead of a stored index: the site has few
+     * records, and an index can fall out of step with the content.
+     *
+     * @param  non-empty-list<string>  $columns  the first one is the title
+     */
+    private function sourceSql(string $type, string $table, array $columns, string $visible, string $locale, string $langConf): string
+    {
+        $fields = array_map(static fn (string $column): string => "coalesce({$column}->>'{$locale}','')", $columns);
+        $text = 'regexp_replace('.implode(" || ' ' || ", $fields).", '<[^>]*>', ' ', 'g')";
+
+        // People often search without accents.
+        $withoutAccents = static fn (string $sql): string => "translate(lower({$sql}), 'áàäéèëíìïóòöúùüç', 'aaaeeeiiiooouuuc')";
+        $plainText = $withoutAccents($text);
+        $plainQuery = "plainto_tsquery('{$langConf}', ".$withoutAccents('?::text').')';
+
+        return "
+            SELECT
+                '{$type}' AS source_type,
+                id,
+                ({$columns[0]}->>'{$locale}') AS title,
+                ts_headline(
+                    '{$langConf}',
+                    {$text},
+                    plainto_tsquery('{$langConf}', ?),
+                    'MaxWords=35,MinWords=15,StartSel=<mark>,StopSel=</mark>,HighlightAll=false'
+                ) AS snippet,
+                slug,
+                ts_rank(to_tsvector('{$langConf}', {$plainText}), {$plainQuery}) AS rank
+            FROM {$table}
+            WHERE {$visible}
+              AND to_tsvector('{$langConf}', {$plainText}) @@ {$plainQuery}
+        ";
     }
 }

@@ -24,7 +24,7 @@ mark {
         {{ __('messages.search.title') }}
     </h1>
 
-    <form action="{{ route('search') }}" method="GET" class="flex gap-3 max-w-2xl">
+    <form action="{{ App\Support\LocalizedUrl::path('/search') }}" method="GET" class="flex gap-3 max-w-2xl">
         <input
             type="text"
             name="q"
@@ -72,7 +72,7 @@ mark {
                 </p>
                 <p class="mt-2 text-[16px] text-[#64748B]">
                     {{ __('messages.search.no_results_subtitle') }}
-                    <a href="{{ route('contact') }}" class="text-[#00346f] hover:text-[#00B4D8] transition-colors underline">
+                    <a href="{{ App\Support\LocalizedUrl::path('/contacte') }}" class="text-[#00346f] hover:text-[#00B4D8] transition-colors underline">
                         {{ __('messages.search.contact_link') }}
                     </a>.
                 </p>
@@ -83,9 +83,9 @@ mark {
                 @foreach($results as $result)
                     @php
                         $url = match($result->source_type) {
-                            'news'    => route('news.show', $result->slug),
-                            'service' => route('services.show', $result->slug),
-                            default   => route('pages.show', $result->slug),
+                            'news'    => App\Support\LocalizedUrl::path('/actualitat/' . $result->slug),
+                            'service' => App\Support\LocalizedUrl::path('/serveis/' . $result->slug),
+                            default   => App\Support\LocalizedUrl::path('/pages/' . $result->slug),
                         };
                         $badgeClass = match($result->source_type) {
                             'news'    => 'bg-blue-50 text-blue-700 border border-blue-200',

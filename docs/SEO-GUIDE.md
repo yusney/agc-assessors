@@ -269,7 +269,8 @@ Las dimensiones se miden en píxeles (px). Una imagen más grande de lo necesari
 | Ubicación | Dimensiones recomendadas | Proporción | Notas |
 |---|---|---|---|
 | **Hero / Banner principal** | 1920×1080 px o 1920×800 px | 16:9 o 21:9 | Primera imagen visible de la home |
-| **Carrusel home** | 1920×800 px | 21:9 | Se ve completa en pantallas grandes |
+| **Carrusel home** (diseños a todo el ancho) | 2400×1350 px | 16:9 | Deja el motivo principal en el centro: en móvil se recortan los lados |
+| **Carrusel home** (diseño clásico) | 1920×800 px | 21:9 | Se ve completa en pantallas grandes |
 | **Cards de servicios** | 800×600 px o 800×450 px | 4:3 o 16:9 | Una por cada servicio |
 | **Cards de blog / noticias** | 1200×675 px | 16:9 | Estándar para OpenGraph también |
 | **Imágenes de sección** | 1200×800 px | 3:2 | Flexible |

@@ -29,6 +29,10 @@ return [
         'newsletter_unsubscribe' => 'Unsubscribe newsletter',
     ],
     'home' => [
+        'carousel_pause' => 'Pause',
+        'carousel_play' => 'Play',
+        'carousel_previous' => 'Previous',
+        'carousel_next' => 'Next',
         'seo_title' => 'AGC Assessors – Tax, Labour & Accounting Advisory',
         'seo_description' => 'Professional advisory services in Catalonia. Tax, labour, accounting and legal for businesses and freelancers.',
         'hero_title_html' => 'Your trusted advisory firm',

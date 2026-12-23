@@ -41,4 +41,55 @@ Alpine.data('newsletterForm', (genericError) => ({
     },
 }));
 
+Alpine.data('heroCarousel', ({ count, interval, autoplay }) => ({
+    count,
+    active: 0,
+    previous: -1,
+    playing: false,
+    started: false,
+    timer: null,
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)'),
+
+    init() {
+        this.playing = autoplay && count > 1 && !this.reducedMotion.matches;
+        this.onMotionChange = () => {
+            if (this.reducedMotion.matches) this.playing = false;
+            this.schedule();
+        };
+        this.reducedMotion.addEventListener('change', this.onMotionChange);
+        requestAnimationFrame(() => (this.started = true));
+        this.schedule();
+    },
+
+    destroy() {
+        clearTimeout(this.timer);
+        this.reducedMotion.removeEventListener('change', this.onMotionChange);
+    },
+
+    schedule() {
+        clearTimeout(this.timer);
+        if (this.playing) this.timer = setTimeout(() => this.go(this.active + 1), interval * 1000);
+    },
+
+    go(index) {
+        const target = (index + this.count) % this.count;
+        if (target === this.active) return;
+        this.previous = this.active;
+        this.active = target;
+        this.schedule();
+    },
+
+    toggle() {
+        this.playing = !this.playing;
+        this.schedule();
+    },
+
+    // Keyboard users must not lose the focused link when the slide changes.
+    pauseForKeyboard(event) {
+        if (!event.target.matches(':focus-visible') || event.target.closest('[data-hc-toggle]')) return;
+        this.playing = false;
+        this.schedule();
+    },
+}));
+
 Alpine.start();

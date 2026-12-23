@@ -11,6 +11,7 @@ use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class PublicAssetsTest extends TestCase
@@ -69,6 +70,55 @@ final class PublicAssetsTest extends TestCase
         config(['curator.glide_token' => null]);
         $jpg = $this->media();
         $this->assertSame($jpg->url, ResizedImage::url($jpg, 800));
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function dimensions(): iterable
+    {
+        yield 'large photo' => [self::jpegHeader(5439, 3631), true];
+        yield 'photo over the limit' => [self::jpegHeader(8000, 6000), false];
+        yield 'rotated 12 MP photo' => [self::jpegHeader(4032, 3024, 6), true];
+        yield 'rotated 14 MP photo' => [self::jpegHeader(4300, 3240, 6), false];
+        yield 'rotated 24 MP photo' => [self::jpegHeader(5712, 4284, 6), false];
+        yield 'large PNG' => [self::pngHeader(6720, 4480), false];
+        yield 'PNG' => [self::pngHeader(4000, 3000), true];
+        yield 'not an image' => ['text', false];
+    }
+
+    #[DataProvider('dimensions')]
+    public function test_images_that_would_exhaust_the_memory_keep_the_original(string $content, bool $resized): void
+    {
+        $media = $this->media();
+        Storage::disk('public')->put($media->path, $content);
+
+        $this->assertSame($resized, ResizedImage::url($media, 800) !== $media->url);
+    }
+
+    public function test_missing_file_keeps_the_original_url(): void
+    {
+        $media = $this->media();
+        Storage::disk('public')->delete($media->path);
+
+        $this->assertSame($media->url, ResizedImage::url($media, 800));
+    }
+
+    private static function jpegHeader(int $width, int $height, ?int $orientation = null): string
+    {
+        $exif = '';
+        if ($orientation !== null) {
+            $tiff = "II*\0".pack('V', 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, $orientation, 0).pack('V', 0);
+            $exif = "\xFF\xE1".pack('n', strlen($tiff) + 8)."Exif\0\0".$tiff;
+        }
+
+        return "\xFF\xD8".$exif."\xFF\xC0".pack('nCnnC', 17, 8, $height, $width, 3)."\x01\x11\0\x02\x11\0\x03\x11\0"
+            ."\xFF\xDA".pack('n', 12)."\x03\x01\0\x02\0\x03\0\0\x3F\0\xFF\xD9";
+    }
+
+    private static function pngHeader(int $width, int $height): string
+    {
+        $header = 'IHDR'.pack('NN', $width, $height)."\x08\x06\0\0\0";
+
+        return "\x89PNG\r\n\x1a\n".pack('N', 13).$header.pack('N', crc32($header));
     }
 
     public function test_first_hero_and_carousel_images_are_in_the_html_and_the_rest_are_lazy(): void

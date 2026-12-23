@@ -9,9 +9,12 @@ use App\Models\User;
 use App\Policies\MediaPolicy;
 use App\Policies\UserPolicy;
 use Awcodes\Curator\Models\Media;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use SocialiteProviders\Manager\SocialiteWasCalled;
+use SocialiteProviders\Microsoft\MicrosoftExtendSocialite;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -38,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('testing')) {
             config(['laravellocalization.useAcceptLanguageHeader' => false]);
         }
+
+        Event::listen(SocialiteWasCalled::class, [MicrosoftExtendSocialite::class, 'handle']);
 
         View::composer([
             'layouts.public',

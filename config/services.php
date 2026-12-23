@@ -35,6 +35,17 @@ return [
         ],
     ],
 
+    // Panel sign-in with Microsoft 365. The callback follows APP_URL, so a new
+    // domain only has to be added to the app registration in Microsoft Entra.
+    'microsoft' => [
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'tenant' => env('MICROSOFT_TENANT_ID'),
+        'redirect' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/admin/auth/microsoft/callback',
+        'validate_id_token' => true,
+        'guzzle' => ['connect_timeout' => 5, 'timeout' => 10],
+    ],
+
     'google_maps' => [
         'key' => env('GOOGLE_MAPS_API_KEY', ''),
     ],

@@ -258,9 +258,43 @@ Solo se indexan los hosts definidos en `config/seo.php` (`agcassessors.com` y `w
 
 Al publicar en el dominio definitivo:
 
-1. Actualiza `APP_URL` a `https://agcassessors.com`.
+1. Añade el dominio en Dokploy con HTTPS, actualiza `APP_URL` a `https://agcassessors.com` y vuelve a desplegar.
 2. Comprueba que `curl -sI https://agcassessors.com/` no devuelva `X-Robots-Tag`.
 3. Comprueba que `curl -sI https://agcassessors.com/nosaltres/` devuelva `301`. Las redirecciones de la web anterior están en `routes/legacy.php`.
+4. Si se usa el acceso con Microsoft, comprueba que la URI del dominio definitivo está en el registro de la aplicación (ver la sección siguiente) y prueba a entrar.
+
+## Acceso al panel con Microsoft 365 (opcional)
+
+Muestra el botón «Entrar con Microsoft» en el acceso al panel. Permanece oculto hasta configurar las tres variables. No necesita migraciones.
+
+### Registro en Microsoft Entra
+
+En <https://entra.microsoft.com>, **Registros de aplicaciones → Nuevo registro**:
+
+1. Tipos de cuenta: **solo las cuentas de este directorio organizativo**.
+2. URI de redirección, plataforma **Web**. Registra las dos desde el principio, así el cambio de dominio no requiere tocar Microsoft:
+   - `https://agc.donduque.dev/admin/auth/microsoft/callback`
+   - `https://agcassessors.com/admin/auth/microsoft/callback`
+3. En **Certificados y secretos**, crea un secreto de cliente, copia su **valor** y anota cuándo caduca. Al caducar, el botón deja de funcionar hasta renovarlo.
+
+### Variables en Dokploy → Environment
+
+```env
+MICROSOFT_CLIENT_ID=<Id. de aplicación (cliente)>
+MICROSOFT_CLIENT_SECRET=<valor del secreto>
+MICROSOFT_TENANT_ID=<Id. de directorio (inquilino)>
+```
+
+Vuelve a desplegar para aplicarlas. Para desactivar el acceso, vacía `MICROSOFT_CLIENT_ID` y despliega.
+
+### Quién puede entrar
+
+- Solo cuentas del directorio de la empresa cuyo **nombre de inicio de sesión de Microsoft** coincide con el email de un usuario del panel que tenga un rol. Los alias y el correo de contacto no cuentan.
+- No se crean usuarios ni se cambian roles. Al dar de baja a alguien, elimina también su usuario del panel: así su dirección no da acceso si se asigna a otra persona.
+- La verificación en dos pasos del panel no se aplica a este acceso; exígela en Microsoft 365.
+- El acceso con contraseña sigue disponible. Conserva al menos un `super_admin` con contraseña y verificación en dos pasos por si falla Microsoft.
+
+Tras el cambio de dominio, elimina la URI de `agc.donduque.dev` cuando deje de usarse.
 
 ---
 

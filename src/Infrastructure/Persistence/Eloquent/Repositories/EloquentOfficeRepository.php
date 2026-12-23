@@ -7,6 +7,7 @@ namespace AGC\Infrastructure\Persistence\Eloquent\Repositories;
 use AGC\Domain\Offices\Entities\Office;
 use AGC\Domain\Offices\Repositories\OfficeRepositoryInterface;
 use AGC\Domain\Shared\ValueObjects\TranslatableString;
+use AGC\Infrastructure\Media\ResizedImage;
 use AGC\Infrastructure\Persistence\Eloquent\Models\EloquentOffice;
 use Awcodes\Curator\Models\Media;
 
@@ -69,7 +70,7 @@ final class EloquentOfficeRepository implements OfficeRepositoryInterface
             lat: $model->lat,
             lng: $model->lng,
             coverUrl: $model->cover_media_id
-                ? Media::find($model->cover_media_id)?->url
+                ? ResizedImage::url(Media::find($model->cover_media_id), 1200)
                 : null,
             isActive: (bool) $model->is_active,
         );

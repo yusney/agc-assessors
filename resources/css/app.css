@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/400-italic.css";
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/600-italic.css";
+@import "@fontsource/material-symbols-outlined/300.css";
 @plugin "@tailwindcss/typography";
 
 [x-cloak] { display: none !important; }
@@ -6,7 +16,7 @@
 @theme {
     /* === Fonts === */
     --font-headline: "Outfit", "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-body:     "Inter", sans-serif;
+    --font-body:     "Inter Variable", sans-serif;
 
     /* === Brand === */
     --color-primary:                  #00346f;

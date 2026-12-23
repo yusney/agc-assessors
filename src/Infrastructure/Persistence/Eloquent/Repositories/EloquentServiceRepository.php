@@ -9,6 +9,7 @@ use AGC\Domain\Service\Repositories\ServiceRepository;
 use AGC\Domain\Shared\ValueObjects\SEOData;
 use AGC\Domain\Shared\ValueObjects\Slug;
 use AGC\Domain\Shared\ValueObjects\TranslatableString;
+use AGC\Infrastructure\Media\ResizedImage;
 use AGC\Infrastructure\Persistence\Eloquent\Models\ServiceModel;
 use Awcodes\Curator\Models\Media;
 
@@ -77,7 +78,7 @@ final class EloquentServiceRepository implements ServiceRepository
             sortOrder: (int) $model->sort_order,
             active: (bool) $model->active,
             coverUrl: $model->cover_media_id
-                ? Media::find($model->cover_media_id)?->url
+                ? ResizedImage::url(Media::find($model->cover_media_id), 1200)
                 : null,
         );
     }

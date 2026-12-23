@@ -94,7 +94,7 @@ $cookiePolicyUrl = route('pages.show', ['slug' => 'cookie-policy']);
                         <button
                             @click="toggleAnalytics()"
                             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
-                            :class="preferences.analytics ? 'bg-[#00346f]' : 'bg-[#CBD5E1]"
+                            :class="preferences.analytics ? 'bg-[#00346f]' : 'bg-[#CBD5E1]'"
                         >
                             <span
                                 class="inline-block h-4 w-4 rounded-full bg-white transition-transform"
@@ -112,7 +112,7 @@ $cookiePolicyUrl = route('pages.show', ['slug' => 'cookie-policy']);
                         <button
                             @click="toggleMarketing()"
                             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0"
-                            :class="preferences.marketing ? 'bg-[#00346f]' : 'bg-[#CBD5E1]"
+                            :class="preferences.marketing ? 'bg-[#00346f]' : 'bg-[#CBD5E1]'"
                         >
                             <span
                                 class="inline-block h-4 w-4 rounded-full bg-white transition-transform"

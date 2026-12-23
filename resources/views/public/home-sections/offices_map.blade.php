@@ -38,8 +38,7 @@
     @endphp
 
     @if(!empty($officesForMap))
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    @vite('resources/js/map.js')
 
     <div id="offices-map-home" class="relative z-0 isolate w-full rounded-2xl overflow-hidden mb-10" style="min-height: 400px;"></div>
 

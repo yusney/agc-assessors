@@ -1,5 +1,6 @@
 @import '/vendor/filament/filament/resources/css/theme.css';
 @import '/vendor/awcodes/filament-curator/resources/css/plugin.css';
+@import '@fontsource/material-symbols-outlined/300.css';
 
 @source '../../../../vendor/awcodes/filament-curator/resources/views/**/*.blade.php';
 @source '../../../../vendor/filament/filament/resources/views/**/*.blade.php';
@@ -68,4 +69,15 @@
    Toggled by vanilla JS in custom-list-media.blade.php. */
 #media-drop-zone.media-drop-active {
     @apply ring-2 ring-primary-500 ring-offset-2 ring-offset-gray-50 dark:ring-offset-gray-900 bg-primary-50/50 dark:bg-primary-500/5;
+}
+
+/* Icon previews in the page and home section forms */
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    display: inline-block;
+    white-space: nowrap;
+    font-feature-settings: 'liga';
 }

@@ -37,7 +37,7 @@
                     $heroImageUrl = null;
                     if (!empty($settings['hero_image_media_id'])) {
                         $media = \Awcodes\Curator\Models\Media::find($settings['hero_image_media_id']);
-                        $heroImageUrl = $media?->url;
+                        $heroImageUrl = \AGC\Infrastructure\Media\ResizedImage::url($media, 1600);
                     }
                     $heroImageUrl ??= $settings['hero_image_url'] ?? null;
                 @endphp

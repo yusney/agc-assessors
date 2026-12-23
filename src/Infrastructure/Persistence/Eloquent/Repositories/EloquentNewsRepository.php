@@ -9,6 +9,7 @@ use AGC\Domain\News\Repositories\NewsRepository;
 use AGC\Domain\Shared\ValueObjects\SEOData;
 use AGC\Domain\Shared\ValueObjects\Slug;
 use AGC\Domain\Shared\ValueObjects\TranslatableString;
+use AGC\Infrastructure\Media\ResizedImage;
 use AGC\Infrastructure\Persistence\Eloquent\Models\NewsModel;
 
 final class EloquentNewsRepository implements NewsRepository
@@ -88,7 +89,7 @@ final class EloquentNewsRepository implements NewsRepository
                 ? \DateTimeImmutable::createFromMutable($model->published_at->toDateTime())
                 : null,
             coverUrl: $model->cover_media_id
-                ? $model->coverMedia?->url
+                ? ResizedImage::url($model->coverMedia, 1200)
                 : null,
         );
     }

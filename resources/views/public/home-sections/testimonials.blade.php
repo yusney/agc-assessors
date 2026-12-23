@@ -33,8 +33,7 @@
                     {{-- Stars --}}
                     <div class="flex gap-1 mb-6" aria-label="5 estrelles" role="img">
                         @for($i = 0; $i < 5; $i++)
-                            <span class="material-symbols-outlined text-[#F59E0B] text-[20px]" aria-hidden="true"
-                                  style="font-variation-settings: 'FILL' 1">star</span>
+                            <svg class="w-5 h-5 fill-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
                         @endfor
                     </div>
 

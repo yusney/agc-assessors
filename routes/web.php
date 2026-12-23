@@ -123,7 +123,14 @@ foreach ($localesToRegister as $localeCode) {
             Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store')->middleware('spam', 'throttle:5,1');
             Route::get('/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribeForm'])->name('newsletter.unsubscribe.form');
             Route::post('/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribeByForm'])->name('newsletter.unsubscribe.process')->middleware('spam', 'throttle:5,1');
-            Route::get('/unsubscribe/{email}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+
+            // Signed links must open exactly as sent, so skip the locale redirects.
+            Route::middleware('signed:relative')
+                ->withoutMiddleware(['localeSessionRedirect', 'localizationRedirect'])
+                ->group(function () use ($localeCode) {
+                    Route::get('/unsubscribe/{subscriber}', [NewsletterController::class, 'confirmUnsubscribe'])->name('newsletter.unsubscribe.'.$localeCode);
+                    Route::post('/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe']);
+                });
 
             Route::get('/oficines', [OfficesController::class, 'index'])->name('offices.index');
             Route::get('/oficines/{slug}', [OfficesController::class, 'show'])->name('offices.show');

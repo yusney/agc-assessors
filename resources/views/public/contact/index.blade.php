@@ -80,7 +80,7 @@
         </div>
         @endif
 
-        <form action="{{ route('contact.store') }}" method="POST"
+        <form action="{{ App\Support\LocalizedUrl::path('/contacte', app()->getLocale()) }}" method="POST"
               class="bg-white rounded-[2rem] border border-[#E2E8F0] p-8 md:p-12 shadow-sm space-y-6"
               x-data="{ accepted: false }">
             @csrf

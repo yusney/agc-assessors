@@ -6,9 +6,11 @@ namespace App\Http\Controllers\Public;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\NewsletterSubscriberModel;
 use App\Http\Controllers\Controller;
+use App\Mail\NewsletterUnsubscribeMail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 final class NewsletterController extends Controller
@@ -45,30 +47,53 @@ final class NewsletterController extends Controller
         return view('public.newsletter.unsubscribe-form');
     }
 
-    public function unsubscribeByForm(Request $request): View
+    /**
+     * Anyone can type any address here, so only its owner can confirm.
+     */
+    public function unsubscribeByForm(Request $request): View|RedirectResponse
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $subscriber = NewsletterSubscriberModel::where('email', $data['email'])->first();
+        $subscriber = NewsletterSubscriberModel::where('email', $data['email'])->where('is_active', true)->first();
 
-        if ($subscriber && $subscriber->is_active) {
-            $subscriber->unsubscribe();
+        if ($subscriber !== null) {
+            try {
+                Mail::to($subscriber->email)->send(new NewsletterUnsubscribeMail($subscriber, app()->getLocale()));
+            } catch (\Throwable $e) {
+                report($e);
+
+                return redirect()->back()->withInput()->with('error', __('messages.newsletter.unsubscribe_mail_failed'));
+            }
         }
 
-        return view('public.newsletter.unsubscribe');
+        return view('public.newsletter.unsubscribe-message', [
+            'title' => __('messages.newsletter.unsubscribe_requested_title'),
+            'message' => __('messages.newsletter.unsubscribe_requested_message'),
+        ]);
     }
 
-    public function unsubscribe(string $email): View
+    /**
+     * Only asks for confirmation: mail scanners open every link they receive.
+     */
+    public function confirmUnsubscribe(Request $request, string $subscriber): View
     {
-        $decodedEmail = base64_decode($email, true);
-        $email = $decodedEmail !== false ? $decodedEmail : $email;
+        NewsletterSubscriberModel::findOrFail($subscriber);
 
-        $subscriber = NewsletterSubscriberModel::where('email', $email)->first();
+        return view('public.newsletter.unsubscribe-message', [
+            'title' => __('messages.newsletter.unsubscribe_form_title'),
+            'message' => __('messages.newsletter.unsubscribe_confirm_message'),
+            'confirmAction' => $request->getRequestUri(),
+        ]);
+    }
 
-        if ($subscriber && $subscriber->is_active) {
-            $subscriber->unsubscribe();
+    public function unsubscribe(string $subscriber): View
+    {
+        $model = NewsletterSubscriberModel::findOrFail($subscriber);
+
+        if ($model->is_active) {
+            $model->unsubscribe();
         }
 
         return view('public.newsletter.unsubscribe');

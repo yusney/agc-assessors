@@ -6,6 +6,7 @@ namespace AGC\Infrastructure\Persistence\Eloquent\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\URL;
 
 final class NewsletterSubscriberModel extends Model
 {
@@ -33,6 +34,14 @@ final class NewsletterSubscriberModel extends Model
             'subscribed_at' => now(),
             'unsubscribed_at' => null,
         ]);
+    }
+
+    /**
+     * The signature covers only the path so links survive a domain change.
+     */
+    public function unsubscribeUrl(string $locale): string
+    {
+        return url(URL::signedRoute('newsletter.unsubscribe.'.$locale, ['subscriber' => $this->getKey()], absolute: false));
     }
 
     public function unsubscribe(): void

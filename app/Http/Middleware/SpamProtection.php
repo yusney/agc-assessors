@@ -39,12 +39,18 @@ final class SpamProtection
         return $next($request);
     }
 
+    /**
+     * People can be rejected too (autofill, very fast submissions), so always
+     * tell them that nothing was sent.
+     */
     private function reject(Request $request): Response
     {
+        $message = __('messages.spam.rejected');
+
         if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
-            return response()->json(['success' => true]); // Silent — don't reveal detection
+            return response()->json(['success' => false, 'message' => $message], 422);
         }
 
-        return redirect()->back()->withInput();
+        return redirect()->back()->withInput()->with('error', $message);
     }
 }

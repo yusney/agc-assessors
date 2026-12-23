@@ -44,6 +44,14 @@
 </div>
 @endif
 
+@if(session('error'))
+<div class="mb-8 p-6 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-4" role="alert"
+     x-data x-init="$el.scrollIntoView({behavior:'smooth', block:'center'})">
+    <span class="material-symbols-outlined text-red-600 text-[24px] mt-0.5">error</span>
+    <p class="text-red-800 font-medium">{{ session('error') }}</p>
+</div>
+@endif
+
 @if($formIntro)
 <p class="text-[#424751] text-[16px] leading-[1.7] mb-8">{{ $formIntro }}</p>
 @endif

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
+use App\Policies\UserPolicy;
 use App\Providers\AppServiceProvider;
 use Tests\TestCase;
 
@@ -51,11 +52,11 @@ final class PolicyResolutionTest extends TestCase
         $this->assertSame('App\\Policies\\MenuItemPolicy', $policy);
     }
 
-    public function test_non_agc_model_returns_null(): void
+    public function test_user_model_resolves_to_its_policy(): void
     {
         $policy = AppServiceProvider::guessPolicyName('App\\Models\\User');
 
-        $this->assertNull($policy);
+        $this->assertSame(UserPolicy::class, $policy);
     }
 
     public function test_arbitrary_class_outside_agc_namespace_returns_null(): void

@@ -81,7 +81,10 @@ class UserResource extends Resource
                     CheckboxList::make('roles')
                         ->label('Roles')
                         ->relationship('roles', 'name')
-                        ->options(fn (): array => Role::pluck('name', 'id')->toArray())
+                        ->options(fn (): array => Role::query()
+                            ->unless(auth()->user()?->hasRole('super_admin'), fn ($query) => $query->where('name', '!=', 'super_admin'))
+                            ->pluck('name', 'id')
+                            ->toArray())
                         ->helperText('Selecciona los roles que tendrá este usuario.')
                         ->columns(2),
                 ]),

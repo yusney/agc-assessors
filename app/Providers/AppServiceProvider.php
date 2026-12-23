@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Http\View\Composers\SeoComposer;
+use App\Models\User;
+use App\Policies\MediaPolicy;
+use App\Policies\UserPolicy;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -81,6 +85,11 @@ class AppServiceProvider extends ServiceProvider
             return 'App\\Policies\\'.class_basename($modelClass).'Policy';
         }
 
-        return null;
+        // Without a policy the panel allows every action to every role.
+        return match ($modelClass) {
+            User::class => UserPolicy::class,
+            Media::class => MediaPolicy::class,
+            default => null,
+        };
     }
 }

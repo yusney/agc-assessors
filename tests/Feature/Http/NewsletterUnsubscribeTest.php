@@ -7,7 +7,9 @@ namespace Tests\Feature\Http;
 use AGC\Infrastructure\Persistence\Eloquent\Models\NewsletterSubscriberModel;
 use App\Mail\NewsletterUnsubscribeMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 final class NewsletterUnsubscribeTest extends TestCase
@@ -63,6 +65,33 @@ final class NewsletterUnsubscribeTest extends TestCase
             $this->post($url)->assertOk();
             $this->assertFalse($subscriber->fresh()->is_active);
         }
+    }
+
+    public function test_emailed_link_ignores_a_forged_host(): void
+    {
+        config(['app.url' => 'https://agcassessors.com']);
+        Mail::fake();
+        $this->subscriber();
+
+        foreach (['X-Forwarded-Host' => 'evil.example', 'Host' => 'evil.example'] as $header => $value) {
+            $this->post('/newsletter/unsubscribe', $this->form('anna@example.com'), [$header => $value])->assertOk();
+        }
+
+        Mail::assertSent(NewsletterUnsubscribeMail::class, 2);
+        Mail::assertSent(NewsletterUnsubscribeMail::class, fn ($mail) => str_contains($mail->render(), 'href="https://agcassessors.com/unsubscribe/'));
+        Mail::assertNotSent(NewsletterUnsubscribeMail::class, fn ($mail) => str_contains($mail->render(), 'evil.example'));
+    }
+
+    public function test_mail_failure_is_reported_without_revealing_the_subscription(): void
+    {
+        Exceptions::fake();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        $this->subscriber();
+
+        $this->post('/newsletter/unsubscribe', $this->form('anna@example.com'))
+            ->assertOk()->assertSee(__('messages.newsletter.unsubscribe_requested_message'));
+
+        Exceptions::assertReported(TransportException::class);
     }
 
     public function test_unsigned_or_altered_links_are_rejected(): void

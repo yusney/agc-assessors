@@ -115,12 +115,11 @@ return [
     ],
     'newsletter' => [
         'unsubscribe_requested_title' => 'Revisa el teu correu',
-        'unsubscribe_requested_message' => 'Si aquesta adreça està subscrita, rebràs un correu amb un enllaç per confirmar la baixa.',
+        'unsubscribe_requested_message' => 'Si aquesta adreça està subscrita, rebràs un correu amb un enllaç per confirmar la baixa. Si no el reps, contacta\'ns.',
         'unsubscribe_confirm_message' => 'Confirma que vols deixar de rebre la newsletter d\'AGC Assessors.',
         'unsubscribe_mail_subject' => 'Confirma la baixa de la newsletter d\'AGC Assessors',
         'unsubscribe_mail_body' => 'Hem rebut una sol·licitud per donar de baixa aquesta adreça de la newsletter d\'AGC Assessors. Fes clic al botó per confirmar-la.',
         'unsubscribe_mail_ignore' => 'Si no ho has demanat tu, ignora aquest correu: continuaràs subscrit.',
-        'unsubscribe_mail_failed' => 'No hem pogut enviar el correu de confirmació. Torna-ho a provar més tard.',
         'unsubscribe_title' => 'Donat de baixa correctament',
         'unsubscribe_message' => 'El teu correu ha estat eliminat de la nostra llista de distribució. No rebràs més correus de newsletter.',
         'unsubscribe_back' => 'Tornar a l\'inici',

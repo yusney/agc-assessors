@@ -37,11 +37,13 @@ final class NewsletterSubscriberModel extends Model
     }
 
     /**
-     * The signature covers only the path so links survive a domain change.
+     * The signature covers only the path so links survive a domain change. The
+     * host comes from the configuration because request headers can be forged.
      */
     public function unsubscribeUrl(string $locale): string
     {
-        return url(URL::signedRoute('newsletter.unsubscribe.'.$locale, ['subscriber' => $this->getKey()], absolute: false));
+        return rtrim((string) config('app.url'), '/')
+            .URL::signedRoute('newsletter.unsubscribe.'.$locale, ['subscriber' => $this->getKey()], absolute: false);
     }
 
     public function unsubscribe(): void

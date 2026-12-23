@@ -50,7 +50,7 @@ final class NewsletterController extends Controller
     /**
      * Anyone can type any address here, so only its owner can confirm.
      */
-    public function unsubscribeByForm(Request $request): View|RedirectResponse
+    public function unsubscribeByForm(Request $request): View
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
@@ -59,13 +59,11 @@ final class NewsletterController extends Controller
         $subscriber = NewsletterSubscriberModel::where('email', $data['email'])->where('is_active', true)->first();
 
         if ($subscriber !== null) {
-            try {
-                Mail::to($subscriber->email)->send(new NewsletterUnsubscribeMail($subscriber, app()->getLocale()));
-            } catch (\Throwable $e) {
-                report($e);
+            $mail = new NewsletterUnsubscribeMail($subscriber, app()->getLocale());
 
-                return redirect()->back()->withInput()->with('error', __('messages.newsletter.unsubscribe_mail_failed'));
-            }
+            // Sent after the response so that neither a failure nor the time it
+            // takes reveals who is subscribed.
+            defer(static fn () => rescue(static fn () => Mail::to($subscriber->email)->send($mail)));
         }
 
         return view('public.newsletter.unsubscribe-message', [

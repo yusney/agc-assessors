@@ -32,7 +32,8 @@ final class SpamProtectionTest extends TestCase
             ->post('/contacte', $this->contactData(0))
             ->assertOk()
             ->assertSee(__('messages.spam.rejected'))
-            ->assertSee('anna@example.com');
+            ->assertSee('anna@example.com')
+            ->assertSee('x-data="{ accepted: true }"', false);
 
         Mail::assertNothingSent();
     }

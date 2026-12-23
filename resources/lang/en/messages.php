@@ -116,12 +116,11 @@ return [
     ],
     'newsletter' => [
         'unsubscribe_requested_title' => 'Check your email',
-        'unsubscribe_requested_message' => 'If this address is subscribed, you will receive an email with a link to confirm.',
+        'unsubscribe_requested_message' => 'If this address is subscribed, you will receive an email with a link to confirm. If it does not arrive, please contact us.',
         'unsubscribe_confirm_message' => 'Confirm that you no longer want to receive the AGC Assessors newsletter.',
         'unsubscribe_mail_subject' => 'Confirm your AGC Assessors newsletter unsubscription',
         'unsubscribe_mail_body' => 'We received a request to unsubscribe this address from the AGC Assessors newsletter. Click the button to confirm.',
         'unsubscribe_mail_ignore' => 'If you did not request this, ignore this email and you will stay subscribed.',
-        'unsubscribe_mail_failed' => 'We could not send the confirmation email. Please try again later.',
         'unsubscribe_title' => 'Successfully unsubscribed',
         'unsubscribe_message' => 'Your email has been removed from our mailing list. You will no longer receive newsletter emails.',
         'unsubscribe_back' => 'Back to home',

@@ -15,6 +15,7 @@
         "laravel/tinker": "^3.0",
         "mcamara/laravel-localization": "^2.4",
         "resend/resend-laravel": "^1.4",
+        "socialiteproviders/microsoft": "^5.0",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^7.4",
         "spatie/laravel-translatable": "^6.14"

@@ -3,16 +3,16 @@
 declare(strict_types=1);
 use AGC\Filament\Resources\Curator\CustomMediaForm;
 use AGC\Filament\Resources\Curator\CustomMediaResource;
-use AGC\Filament\Resources\Curator\CustomMediaTable;
 use AGC\Filament\Resources\Curator\Pages\CustomCreateMedia;
 use AGC\Filament\Resources\Curator\Pages\CustomEditMedia;
 use AGC\Filament\Resources\Curator\Pages\CustomListMedia;
-use Awcodes\Curator\Enums\PreviewableExtensions;
+use AGC\Filament\Resources\Curator\Tables\CustomMediaTable;
+use Awcodes\Curator\Enums\CurationFormats;
 use Awcodes\Curator\Models\Media;
 use Awcodes\Curator\Providers\GlideUrlProvider;
 
 return [
-    'curation_formats' => PreviewableExtensions::toArray(),
+    'curation_formats' => CurationFormats::toArray(),
     'default_disk' => env('CURATOR_DEFAULT_DISK', 'public'),
     'default_directory' => null,
     'default_visibility' => 'public',

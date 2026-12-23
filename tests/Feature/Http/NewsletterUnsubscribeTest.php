@@ -73,13 +73,34 @@ final class NewsletterUnsubscribeTest extends TestCase
         Mail::fake();
         $this->subscriber();
 
-        foreach (['X-Forwarded-Host' => 'evil.example', 'Host' => 'evil.example'] as $header => $value) {
-            $this->post('/newsletter/unsubscribe', $this->form('anna@example.com'), [$header => $value])->assertOk();
-        }
+        // The test client takes the Host header from the URL.
+        $this->post('http://evil.example/newsletter/unsubscribe', $this->form('anna@example.com'))->assertOk();
+        $this->travel(11)->minutes();
+        $this->post('/newsletter/unsubscribe', $this->form('anna@example.com'), ['X-Forwarded-Host' => 'evil.example'])->assertOk();
 
         Mail::assertSent(NewsletterUnsubscribeMail::class, 2);
         Mail::assertSent(NewsletterUnsubscribeMail::class, fn ($mail) => str_contains($mail->render(), 'href="https://agcassessors.com/unsubscribe/'));
         Mail::assertNotSent(NewsletterUnsubscribeMail::class, fn ($mail) => str_contains($mail->render(), 'evil.example'));
+    }
+
+    public function test_a_subscriber_cannot_be_flooded_with_emails(): void
+    {
+        Mail::fake();
+        $this->subscriber();
+
+        foreach ([1, 1, 2] as $expected) {
+            if ($expected === 2) {
+                $this->travel(11)->minutes();
+            }
+            $this->post('/newsletter/unsubscribe', $this->form('anna@example.com'))
+                ->assertOk()->assertSee(__('messages.newsletter.unsubscribe_requested_message'));
+            Mail::assertSent(NewsletterUnsubscribeMail::class, $expected);
+        }
+    }
+
+    public function test_old_links_lead_to_the_form_in_the_same_language(): void
+    {
+        $this->get('/es/unsubscribe/'.base64_encode('anna@example.com'))->assertRedirect('/es/newsletter/unsubscribe');
     }
 
     public function test_mail_failure_is_reported_without_revealing_the_subscription(): void
@@ -101,7 +122,7 @@ final class NewsletterUnsubscribeTest extends TestCase
         $altered = str_replace('/unsubscribe/'.$subscriber->id, '/unsubscribe/'.$other->id, $subscriber->unsubscribeUrl('ca'));
 
         foreach (['/unsubscribe/'.$subscriber->id, $altered, '/unsubscribe/'.base64_encode('other@example.com')] as $url) {
-            $this->get($url)->assertForbidden();
+            $this->get($url)->assertRedirect('/newsletter/unsubscribe');
             $this->post($url)->assertForbidden();
         }
 

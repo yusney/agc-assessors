@@ -3,10 +3,12 @@
 use App\Http\Middleware\PreventIndexing;
 use App\Http\Middleware\SetLocaleFromUrl;
 use App\Http\Middleware\SpamProtection;
+use App\Support\LocalizedUrl;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationViewPath;
@@ -39,5 +41,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
+        );
+
+        // Newsletters sent before links were signed must still offer a way out.
+        $exceptions->render(
+            fn (InvalidSignatureException $exception, Request $request) => $request->isMethod('GET') && $request->is('unsubscribe/*', '*/unsubscribe/*')
+                ? redirect()->to(LocalizedUrl::path('/newsletter/unsubscribe'))
+                : null,
         );
     })->create();

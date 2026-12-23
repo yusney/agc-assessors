@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Public;
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactFormMail;
+use App\Support\LocalizedUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -59,9 +60,9 @@ final class ContactController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return redirect()->route('contact')->with('error', __('messages.contact.email_failed'))->withInput();
+            return redirect()->to(LocalizedUrl::to('/contacte'))->with('error', __('messages.contact.email_failed'))->withInput();
         }
 
-        return redirect()->route('contact')->with('success', true);
+        return redirect()->to(LocalizedUrl::to('/contacte'))->with('success', true);
     }
 }

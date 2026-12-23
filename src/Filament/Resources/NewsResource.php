@@ -137,7 +137,7 @@ class NewsResource extends Resource
                                     ]),
                             ])
                             ->columnSpanFull(),
-                        TextInput::make('seo_canonical')->label('URL canónica')->maxLength(500),
+                        TextInput::make('seo_canonical')->label('URL canónica')->maxLength(500)->helperText('Déjala vacía salvo que el contenido original esté en otra página. Se aplica a todos los idiomas.'),
                     ]),
 
                 ]),

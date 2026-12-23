@@ -15,7 +15,11 @@
             {{ __('messages.newsletter.unsubscribe_form_subtitle') }}
         </p>
 
-        <form action="{{ route('newsletter.unsubscribe.process') }}" method="POST" class="flex flex-col gap-5">
+        @if(session('error'))
+            <p class="mb-6 p-5 rounded-2xl bg-red-50 border border-red-200 text-red-800 font-medium" role="alert">{{ session('error') }}</p>
+        @endif
+
+        <form action="{{ App\Support\LocalizedUrl::path('/newsletter/unsubscribe', app()->getLocale()) }}" method="POST" class="flex flex-col gap-5">
             @csrf
             <x-spam-protection />
 

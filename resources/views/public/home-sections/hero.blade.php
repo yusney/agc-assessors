@@ -50,9 +50,9 @@
             <p class="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#00346f]">{{ $section->localized('eyebrow') }}</p>
         @endif
 
-        <h1 class="font-headline text-[48px] lg:text-[72px] text-[#0f172a] leading-[1.05] tracking-[-0.02em] font-bold">
+        <{{ $headingTag ?? 'h2' }} class="font-headline text-[48px] lg:text-[72px] text-[#0f172a] leading-[1.05] tracking-[-0.02em] font-bold">
             {{ $section->localized('title') }}
-        </h1>
+        </{{ $headingTag ?? 'h2' }}>
 
         @if($section->localized('subtitle'))
             <p class="text-[20px] text-[#64748B] max-w-xl leading-relaxed font-light">{{ $section->localized('subtitle') }}</p>

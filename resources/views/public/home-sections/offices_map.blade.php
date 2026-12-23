@@ -5,9 +5,9 @@
     {{-- Section header: title left, optional CTA right (same pattern as news_highlight) --}}
     <div class="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
         <div class="max-w-2xl">
-            <h2 class="font-headline text-[36px] md:text-[48px] text-[#1E293B] mb-4 tracking-tight font-semibold leading-none">
+            <{{ $headingTag ?? 'h2' }} class="font-headline text-[36px] md:text-[48px] text-[#1E293B] mb-4 tracking-tight font-semibold leading-none">
                 {{ $section->localized('title') }}
-            </h2>
+            </{{ $headingTag ?? 'h2' }}>
             @if($section->localized('subtitle'))
                 <p class="text-[20px] text-[#64748B] font-light">{{ $section->localized('subtitle') }}</p>
             @endif

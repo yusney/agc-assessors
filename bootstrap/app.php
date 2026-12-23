@@ -19,7 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        // X-Forwarded-For is not trusted: Nginx already resolves the visitor into
+        // REMOTE_ADDR, and the chain ends in an address shared by many visitors.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->append(PreventIndexing::class);
 
         $middleware->alias([

@@ -11,7 +11,9 @@ use AGC\Filament\Pages\SocialMediaSettingsPage;
 use AGC\Filament\Pages\TrustBarSettingsPage;
 use AGC\Filament\Pages\WorkWithUsSettingsPage;
 use AGC\Filament\Resources\HomeSectionResource;
+use AGC\Filament\Resources\JobApplicationResource;
 use AGC\Filament\Resources\MenuItemResource;
+use AGC\Filament\Resources\NewsletterSubscriberResource;
 use AGC\Filament\Resources\NewsResource;
 use AGC\Filament\Resources\OfficeResource;
 use AGC\Filament\Resources\PageResource;
@@ -56,6 +58,7 @@ final class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 'Contenido',
+                'Solicitudes',
                 'Configuración',
                 'Sistema',
             ])
@@ -66,6 +69,8 @@ final class AdminPanelProvider extends PanelProvider
                 NewsResource::class,
                 ServiceResource::class,
                 TeamMemberResource::class,
+                JobApplicationResource::class,
+                NewsletterSubscriberResource::class,
                 MenuItemResource::class,
                 OfficeResource::class,
                 UserResource::class,

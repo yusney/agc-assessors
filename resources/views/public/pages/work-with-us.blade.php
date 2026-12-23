@@ -13,7 +13,7 @@
             {{-- Text --}}
             <div>
                 <h1 class="font-headline text-[42px] md:text-[56px] leading-[1.1] tracking-tight text-[#1E293B] mb-6">
-                    {!! $settings['hero_title'][$locale] ?? __('messages.careers.page_title') !!}
+                    {{ $settings['hero_title'][$locale] ?? __('messages.careers.page_title') }}
                 </h1>
                 @if(!empty($settings['hero_subtitle'][$locale]))
                     <p class="text-[18px] text-[#424751] leading-[1.7] mb-8">

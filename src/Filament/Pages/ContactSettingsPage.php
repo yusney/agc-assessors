@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AGC\Filament\Pages;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -16,6 +17,8 @@ use Filament\Schemas\Schema;
 
 final class ContactSettingsPage extends Page
 {
+    use HasPageShield;
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Configuración';

@@ -6,6 +6,7 @@ namespace AGC\Filament\Pages;
 
 use AGC\Filament\Forms\Components\UrlPickerField;
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
@@ -17,6 +18,8 @@ use Filament\Schemas\Schema;
 
 class FooterSettingsPage extends Page
 {
+    use HasPageShield;
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Configuración';

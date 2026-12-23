@@ -1,10 +1,6 @@
 <?php
 
 declare(strict_types=1);
-use AGC\Filament\Pages\FooterSettingsPage;
-use AGC\Filament\Pages\SocialMediaSettingsPage;
-use AGC\Filament\Pages\TrustBarSettingsPage;
-use AGC\Filament\Pages\WorkWithUsSettingsPage;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Pages\Dashboard;
 use Filament\Widgets\AccountWidget;
@@ -204,12 +200,10 @@ return [
     'pages' => [
         'subject' => 'class',
         'prefix' => 'view',
+        // Do not exclude pages that use HasPageShield: an excluded page has no
+        // permission key, so the trait falls back to allowing every panel user.
         'exclude' => [
             Dashboard::class,
-            FooterSettingsPage::class,
-            SocialMediaSettingsPage::class,
-            TrustBarSettingsPage::class,
-            WorkWithUsSettingsPage::class,
         ],
     ],
 

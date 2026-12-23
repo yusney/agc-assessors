@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
+use AGC\Filament\Resources\Curator\Pages\CustomListMedia;
 use AGC\Filament\Resources\UserResource\Pages\CreateUser;
 use AGC\Filament\Resources\UserResource\Pages\EditUser;
+use AGC\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Models\User;
 use Awcodes\Curator\Models\Media;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -96,6 +99,50 @@ final class UserManagementAccessTest extends TestCase
                 $this->assertSame($writes, $user->can($ability, $argument), "{$role} {$ability}");
             }
         }
+    }
+
+    public function test_bulk_delete_skips_super_admins_for_delegated_managers(): void
+    {
+        $delegate = $this->userWithRole('manager');
+        foreach (['ViewAny', 'Delete', 'DeleteAny'] as $ability) {
+            $delegate->givePermissionTo(Permission::findOrCreate("{$ability}:User", 'web'));
+        }
+        $superAdmin = $this->userWithRole('super_admin');
+        $other = User::factory()->create();
+        $this->actingAs($delegate);
+
+        Livewire::test(ListUsers::class)->callTableBulkAction('delete', [$superAdmin->id, $other->id]);
+
+        $this->assertModelExists($superAdmin);
+        $this->assertModelMissing($other);
+    }
+
+    public function test_viewers_cannot_create_or_delete_media_folders(): void
+    {
+        $disk = Storage::fake(config('curator.default_disk', 'public'));
+        $disk->makeDirectory('logos');
+        $this->actingAs($this->userWithRole('viewer'));
+
+        Livewire::test(CustomListMedia::class)->assertActionHidden('createDirectory');
+        Livewire::test(CustomListMedia::class)
+            ->call('setDirectory', 'logos')
+            ->assertActionHidden('deleteDirectory')
+            ->call('deleteActiveDirectory')
+            ->assertForbidden();
+
+        $this->assertTrue($disk->exists('logos'));
+    }
+
+    public function test_editors_can_create_and_delete_media_folders(): void
+    {
+        $disk = Storage::fake(config('curator.default_disk', 'public'));
+        $this->actingAs($this->userWithRole('editor'));
+
+        Livewire::test(CustomListMedia::class)->callAction('createDirectory', ['name' => 'logos']);
+        $this->assertTrue($disk->exists('logos'));
+
+        Livewire::test(CustomListMedia::class)->call('setDirectory', 'logos')->callAction('deleteDirectory');
+        $this->assertFalse($disk->exists('logos'));
     }
 
     private function createUser(string $role): Testable

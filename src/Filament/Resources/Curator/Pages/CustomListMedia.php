@@ -15,6 +15,7 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -71,6 +72,9 @@ class CustomListMedia extends ListMedia
      */
     public function deleteActiveDirectory(): void
     {
+        // Public Livewire method: callable without going through the action.
+        Gate::authorize('delete', new Media);
+
         if (! $this->activeDirectory) {
             return;
         }
@@ -168,6 +172,7 @@ class CustomListMedia extends ListMedia
         return [
             Action::make('createDirectory')
                 ->label('Nueva carpeta')
+                ->visible(fn (): bool => Gate::allows('create', Media::class))
                 ->icon('heroicon-o-folder-plus')
                 ->color('gray')
                 ->modalHeading(fn (): string => $this->activeDirectory
@@ -238,7 +243,7 @@ class CustomListMedia extends ListMedia
                 ->label('Eliminar carpeta')
                 ->icon('heroicon-o-trash')
                 ->color('danger')
-                ->visible(fn (): bool => $this->activeDirectory !== null)
+                ->visible(fn (): bool => $this->activeDirectory !== null && Gate::allows('delete', new Media))
                 ->modalHeading(fn (): string => 'Eliminar carpeta')
                 ->modalDescription(fn (): string => $this->activeDirectory
                     ? "Se eliminará la carpeta «{$this->activeDirectory}». Esta acción no se puede deshacer."

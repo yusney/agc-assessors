@@ -252,6 +252,18 @@ Nunca reviertas a imágenes anteriores a P0 hasta haber rotado o revocado la cre
 
 ---
 
+## Indexación y cambio de dominio
+
+Solo se indexan los hosts definidos en `config/seo.php` (`agcassessors.com` y `www.agcassessors.com`). Cualquier otro, como `agc.donduque.dev`, responde con `X-Robots-Tag: noindex`. No bloquees ese dominio en `robots.txt`: los buscadores necesitan rastrear la página para leer el `noindex`.
+
+Al publicar en el dominio definitivo:
+
+1. Actualiza `APP_URL` a `https://agcassessors.com`.
+2. Comprueba que `curl -sI https://agcassessors.com/` no devuelva `X-Robots-Tag`.
+3. Comprueba que `curl -sI https://agcassessors.com/nosaltres/` devuelva `301`. Las redirecciones de la web anterior están en `routes/legacy.php`.
+
+---
+
 ## Paso 11 — Restaurar backup de base de datos (opcional)
 
 Si tenés un backup local (`agc_backup_local.sql`), podés restaurarlo usando DBeaver conectado a la base de datos remota:

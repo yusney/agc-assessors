@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{{ App\Support\SearchIndexing::isAllowed(request()) ? 'index, follow' : 'noindex' }}">
 
     @php
         // Decode any HTML entities introduced by @section('name', $value) shorthand

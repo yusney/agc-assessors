@@ -9,6 +9,7 @@
 @import "@fontsource/playfair-display/600.css";
 @import "@fontsource/playfair-display/600-italic.css";
 @import "@fontsource/material-symbols-outlined/300.css";
+@import "./hero-carousel.css";
 @plugin "@tailwindcss/typography";
 
 [x-cloak] { display: none !important; }

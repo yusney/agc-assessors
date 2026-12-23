@@ -29,6 +29,10 @@ return [
         'newsletter_unsubscribe' => 'Cancelar suscripción',
     ],
     'home' => [
+        'carousel_pause' => 'Pausar',
+        'carousel_play' => 'Reproducir',
+        'carousel_previous' => 'Anterior',
+        'carousel_next' => 'Siguiente',
         'seo_title' => 'AGC Assessors – Asesoría fiscal, laboral y contable',
         'seo_description' => 'Servicios de asesoría profesional en Cataluña. Fiscal, laboral, contable y jurídico para empresas y autónomos.',
         'hero_title_html' => 'Tu asesoría de confianza',

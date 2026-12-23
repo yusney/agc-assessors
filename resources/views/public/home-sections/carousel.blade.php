@@ -1,18 +1,22 @@
 @php
+    $design = $section->setting('carousel_design');
+    $isFullWidth = in_array($design, ['panoramic', 'curtain', 'panels'], true);
     $items = collect($section->carousel_items ?? [])
-        ->map(function (array $item): array {
+        ->map(function (array $item) use ($isFullWidth): array {
             $media = data_get($item, 'media_id') ? \Awcodes\Curator\Models\Media::find((int) $item['media_id']) : null;
             $item['_resolved_image'] = data_get($item, 'media_id')
                 ? \AGC\Infrastructure\Media\ResizedImage::url($media, 1600)
                 : data_get($item, 'image_url');
-            $item['_srcset'] = \AGC\Infrastructure\Media\ResizedImage::srcset($media, [800, 1600]);
+            $item['_srcset'] = \AGC\Infrastructure\Media\ResizedImage::srcset($media, $isFullWidth ? [800, 1600, 2400] : [800, 1600]);
             return $item;
         })
         ->filter(fn (array $item): bool => filled($item['_resolved_image']))
         ->values();
 @endphp
 
-@if($items->isNotEmpty())
+@if($items->isNotEmpty() && $isFullWidth)
+    @include('public.home-sections.carousel.full-width', ['design' => $design])
+@elseif($items->isNotEmpty())
 <section class="w-full max-w-[1280px] mx-auto px-6 md:px-8 py-16 md:py-20">
     <div class="mb-10 max-w-3xl">
         @if($section->localized('eyebrow'))

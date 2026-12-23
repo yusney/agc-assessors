@@ -13,6 +13,7 @@ use AGC\Infrastructure\Persistence\Eloquent\Models\ServiceModel;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -173,6 +174,50 @@ class HomeSectionResource extends Resource
                                         ]),
                                 ])
                                 ->description('El texto de cada botón se edita en la pestaña "Textos".'),
+
+                            // ── Diseño del carrusel (solo carousel) ───────
+                            Section::make('Diseño del carrusel')
+                                ->hidden(fn (Get $get): bool => $get('type') !== 'carousel')
+                                ->description('Puedes cambiar de diseño cuando quieras: las diapositivas se conservan.')
+                                ->schema([
+                                    Radio::make('settings.carousel_design')
+                                        ->label('Diseño')
+                                        ->options([
+                                            'classic' => 'Clásico',
+                                            'panoramic' => 'Panorámica',
+                                            'curtain' => 'Cortina',
+                                            'panels' => 'Paneles',
+                                        ])
+                                        ->descriptions([
+                                            'classic' => 'Recuadro centrado con flechas, debajo del título.',
+                                            'panoramic' => 'Foto a todo el ancho con acercamiento lento y el texto encima.',
+                                            'curtain' => 'Foto a todo el ancho sin texto encima. La siguiente entra desde la derecha y el texto va en una franja azul.',
+                                            'panels' => 'Todas las fotos a la vez. Al pulsar una, se abre. Recomendado de 2 a 5 diapositivas.',
+                                        ])
+                                        ->helperText('Los diseños a todo el ancho no muestran el antetítulo ni el subtítulo de la sección. Usa fotos horizontales de unos 2400 px.')
+                                        ->formatStateUsing(fn (?string $state): string => $state ?? 'classic')
+                                        ->default('classic')
+                                        ->required()
+                                        ->live(),
+                                    Grid::make(2)
+                                        ->hidden(fn (Get $get): bool => $get('settings.carousel_design') === 'classic')
+                                        ->schema([
+                                            TextInput::make('settings.carousel_interval')
+                                                ->label('Segundos por diapositiva')
+                                                ->integer()
+                                                ->formatStateUsing(fn (mixed $state): mixed => $state ?? 6)
+                                                ->default(6)
+                                                ->required()
+                                                ->minValue(3)
+                                                ->maxValue(30),
+                                            Toggle::make('settings.carousel_autoplay')
+                                                ->label('Avanzar automáticamente')
+                                                // A toggle turns a missing value into "off" before formatting it.
+                                                ->afterStateHydrated(fn (Toggle $component, ?HomeSection $record): mixed => $component->state((bool) ($record?->setting('carousel_autoplay') ?? true)))
+                                                ->default(true)
+                                                ->inline(false),
+                                        ]),
+                                ]),
 
                             // ── Elementos del carrusel (solo carousel) ────
                             Section::make('Diapositivas del carrusel')

@@ -91,4 +91,40 @@ final class TwoStepLoginTest extends TestCase
     {
         $this->actingAs($this->admin())->get('/admin/profile')->assertOk();
     }
+
+    public function test_enabling_it_ends_other_sessions_and_remembered_logins(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = $this->admin();
+        $other = $this->admin();
+        $user->forceFill(['remember_token' => 'old-token'])->save();
+        $this->actingAs($user);
+        $current = session()->getId();
+        foreach ([$current => $user, 'elsewhere' => $user, 'someone-else' => $other] as $id => $owner) {
+            DB::table('sessions')->insert(['id' => $id, 'user_id' => $owner->id, 'payload' => '', 'last_activity' => time()]);
+        }
+
+        $provider = $this->provider();
+        $provider->saveSecret($user, $provider->generateSecret());
+
+        $this->assertNotSame('old-token', $user->fresh()->remember_token);
+        $this->assertNotEmpty($user->fresh()->remember_token);
+        $this->assertEqualsCanonicalizing([$current, 'someone-else'], DB::table('sessions')->pluck('id')->all());
+    }
+
+    public function test_disabling_it_keeps_other_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = $this->admin();
+        $provider = $this->provider();
+        $provider->saveSecret($user, $provider->generateSecret());
+        $token = $user->fresh()->remember_token;
+        DB::table('sessions')->insert(['id' => 'elsewhere', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
+
+        $provider->saveSecret($user, null);
+
+        $this->assertFalse($provider->isEnabled($user->fresh()));
+        $this->assertSame($token, $user->fresh()->remember_token);
+        $this->assertDatabaseHas('sessions', ['id' => 'elsewhere']);
+    }
 }

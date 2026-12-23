@@ -364,6 +364,14 @@ curl -I https://agc.donduque.dev/storage/XXXX-XXXX-XXXX-XXXX.jpg
 ### 403 Forbidden en el panel admin
 Verifica que el usuario tenga uno de los roles autorizados (`super_admin`, `manager`, `editor` o `viewer`). No desactives el control de `canAccessPanel()`. Si falta el administrador, sigue el bootstrap explícito del Paso 10.
 
+### Un usuario perdió el teléfono y los códigos de recuperación
+
+La verificación en dos pasos se activa en `/admin/profile` y es opcional. Para desactivarla en una cuenta, verificar antes la identidad de la persona y ejecutar dentro del contenedor:
+
+```bash
+php artisan tinker --execute="App\Models\User::where('email', '<EMAIL>')->firstOrFail()->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null])->save();"
+```
+
 ### Assets cargando en HTTP (mixed content)
 Verifica que `APP_URL` use `https://` y que Traefik envíe `X-Forwarded-Proto: https`. La aplicación ya confía en el proxy desde `bootstrap/app.php`.
 

@@ -12,6 +12,9 @@
     }
 @endphp
 
+@if($service->seo()->canonicalUrl())
+    @section('seo_canonical', $service->seo()->canonicalUrl())
+@endif
 @section('seo_title', $seoTitle)
 @section('seo_description', $seoDesc)
 

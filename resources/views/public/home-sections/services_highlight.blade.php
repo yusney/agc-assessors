@@ -50,9 +50,9 @@
     }'
 >
     <div class="text-center mb-12">
-        <h2 class="font-headline text-[36px] md:text-[48px] text-[#0f172a] mb-6 tracking-tight font-semibold">
+        <{{ $headingTag ?? 'h2' }} class="font-headline text-[36px] md:text-[48px] text-[#0f172a] mb-6 tracking-tight font-semibold">
             {{ $section->localized('title') }}
-        </h2>
+        </{{ $headingTag ?? 'h2' }}>
         @if($section->localized('subtitle'))
             <p class="text-[20px] text-[#64748B] max-w-2xl mx-auto font-light">{{ $section->localized('subtitle') }}</p>
         @endif

@@ -16,9 +16,9 @@
         @if($section->localized('eyebrow'))
             <p class="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#00346f] mb-4">{{ $section->localized('eyebrow') }}</p>
         @endif
-        <h2 class="font-headline text-[36px] md:text-[48px] text-[#1E293B] mb-5 tracking-tight font-semibold leading-none">
+        <{{ $headingTag ?? 'h2' }} class="font-headline text-[36px] md:text-[48px] text-[#1E293B] mb-5 tracking-tight font-semibold leading-none">
             {{ $section->localized('title') }}
-        </h2>
+        </{{ $headingTag ?? 'h2' }}>
         @if($section->localized('subtitle'))
             <p class="text-[20px] text-[#64748B] font-light leading-relaxed">{{ $section->localized('subtitle') }}</p>
         @endif

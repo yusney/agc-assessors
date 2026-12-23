@@ -80,7 +80,15 @@ final class LocalizedUrl
      */
     public static function stripLocalePrefix(): string
     {
-        $path = '/'.ltrim((string) request()->path(), '/');
+        return self::withoutLocale((string) request()->path());
+    }
+
+    /**
+     * Return a path with any locale prefix removed.
+     */
+    public static function withoutLocale(string $path): string
+    {
+        $path = '/'.ltrim($path, '/');
         $supported = array_keys(LaravelLocalization::getSupportedLocales());
 
         foreach ($supported as $locale) {

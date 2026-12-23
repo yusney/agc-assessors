@@ -30,7 +30,10 @@
                 : '');
 
         $_seoOgType   = $_seoOgType !== '' ? $_seoOgType : 'website';
-        $_canonicalUrl = $canonicalUrl ?? url()->current();
+        $_canonicalUrl = App\Support\CanonicalUrl::resolve(
+            html_entity_decode($__env->yieldContent('seo_canonical', ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            $canonicalUrl ?? url()->current(),
+        );
     @endphp
 
     <title>{{ $_seoTitle }}</title>

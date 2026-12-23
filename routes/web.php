@@ -71,6 +71,9 @@ Route::get('/switch-locale/{locale}', function (string $locale) {
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])
     ->name('sitemap');
 
+// Must precede the localized routes: /serveis/{slug} would capture the old service URLs.
+require __DIR__.'/legacy.php';
+
 // We register public routes for each supported locale explicitly because the
 // package's `setLocale()` + `transRoute()` combo only registers one variant of
 // each route (the one for the active locale at boot). Registering all three

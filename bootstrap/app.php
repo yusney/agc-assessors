@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventIndexing;
 use App\Http\Middleware\SetLocaleFromUrl;
 use App\Http\Middleware\SpamProtection;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->append(PreventIndexing::class);
 
         $middleware->alias([
             'localize' => LaravelLocalizationRoutes::class,

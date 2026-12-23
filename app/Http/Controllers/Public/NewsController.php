@@ -15,13 +15,15 @@ final class NewsController extends Controller
 {
     private const PER_PAGE = 6;
 
+    private const MAX_PAGE = 10_000;
+
     public function __construct(
         private readonly NewsRepository $news,
     ) {}
 
     public function index(Request $request): View|JsonResponse
     {
-        $page = max(1, (int) $request->query('page', 1));
+        $page = min(self::MAX_PAGE, max(1, (int) $request->query('page', 1)));
         $articles = $this->news->findPublished(limit: self::PER_PAGE, offset: ($page - 1) * self::PER_PAGE);
         $total = $this->news->countPublished();
         $hasMore = $total > ($page * self::PER_PAGE);
@@ -49,7 +51,8 @@ final class NewsController extends Controller
 
     public function show(string $slug): View
     {
-        $article = $this->news->findBySlug(new Slug($slug));
+        $validSlug = Slug::tryFrom($slug);
+        $article = $validSlug === null ? null : $this->news->findBySlug($validSlug);
 
         abort_if($article === null || ! $article->isPublished(), 404);
 

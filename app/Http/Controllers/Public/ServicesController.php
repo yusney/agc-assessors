@@ -24,7 +24,8 @@ final class ServicesController extends Controller
 
     public function show(string $slug): View
     {
-        $service = $this->services->findBySlug(new Slug($slug));
+        $validSlug = Slug::tryFrom($slug);
+        $service = $validSlug === null ? null : $this->services->findBySlug($validSlug);
 
         abort_if($service === null || ! $service->isActive(), 404);
 

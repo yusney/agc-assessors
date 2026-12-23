@@ -21,6 +21,16 @@ final class Slug
         $this->value = $normalized;
     }
 
+    /** For untrusted input, such as a URL segment. */
+    public static function tryFrom(string $value): ?self
+    {
+        try {
+            return new self($value);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+    }
+
     public function value(): string
     {
         return $this->value;

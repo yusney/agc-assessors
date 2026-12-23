@@ -8,9 +8,9 @@
     <div class="bg-[#f3f3fa] rounded-[2.5rem] p-10 md:p-16 lg:p-20 flex flex-col lg:flex-row items-center justify-between gap-12 relative overflow-hidden border border-[#E2E8F0]/50">
         <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-[#00346f]/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
         <div class="lg:w-5/12 relative z-10 text-center lg:text-left">
-            <h2 class="font-headline text-[36px] md:text-[44px] font-semibold text-[#1E293B] mb-4 tracking-tight">
+            <{{ $headingTag ?? 'h2' }} class="font-headline text-[36px] md:text-[44px] font-semibold text-[#1E293B] mb-4 tracking-tight">
                 {{ $section->localized('title') }}
-            </h2>
+            </{{ $headingTag ?? 'h2' }}>
             @if($section->localized('subtitle'))
                 <p class="text-[18px] text-[#64748B] font-light leading-relaxed">{{ $section->localized('subtitle') }}</p>
             @endif

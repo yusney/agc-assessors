@@ -423,7 +423,7 @@ final class SeoComposer
         }
 
         $slug = $office->publicSlug($locale);
-        $pageUrl = $siteUrl.'/'.$locale.'/oficinas/'.$slug;
+        $pageUrl = LocalizedUrl::to('/oficines/'.$slug, $locale);
 
         $description = $office->description()->get($locale) !== ''
             ? $office->description()->get($locale)
@@ -490,7 +490,7 @@ final class SeoComposer
     }
 
     /**
-     * Build an ItemList of all offices for the /oficinas index page.
+     * Build an ItemList of all offices for the /oficines index page.
      *
      * @return array<string, mixed>
      */
@@ -501,7 +501,6 @@ final class SeoComposer
             return [];
         }
 
-        $siteUrl = rtrim((string) config('app.url', 'https://agcassessors.com'), '/');
         $locale = (string) app()->getLocale();
 
         $items = [];
@@ -520,7 +519,7 @@ final class SeoComposer
                 '@type' => 'ListItem',
                 'position' => $position++,
                 'name' => 'AGC Assessors - '.$city,
-                'url' => $siteUrl.'/'.$locale.'/oficinas/'.$slug,
+                'url' => LocalizedUrl::to('/oficines/'.$slug, $locale),
             ];
         }
 

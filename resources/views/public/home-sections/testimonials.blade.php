@@ -16,9 +16,9 @@
                 {{ $locale === 'ca' ? 'Testimonis' : ($locale === 'es' ? 'Testimonios' : 'Testimonials') }}
             </p>
             @if($title)
-            <h2 class="font-headline text-[36px] md:text-[48px] text-[#1E293B] leading-[1.05] tracking-tight font-semibold">
+            <{{ $headingTag ?? 'h2' }} class="font-headline text-[36px] md:text-[48px] text-[#1E293B] leading-[1.05] tracking-tight font-semibold">
                 {{ $title }}
-            </h2>
+            </{{ $headingTag ?? 'h2' }}>
             @endif
         </div>
 

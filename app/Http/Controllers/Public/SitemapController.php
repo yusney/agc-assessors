@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use AGC\Domain\Offices\Repositories\OfficeRepositoryInterface;
 use AGC\Infrastructure\Persistence\Eloquent\Models\NewsModel;
 use AGC\Infrastructure\Persistence\Eloquent\Models\PageModel;
 use AGC\Infrastructure\Persistence\Eloquent\Models\ServiceModel;
@@ -13,6 +14,10 @@ use Illuminate\Http\Response;
 
 final class SitemapController extends Controller
 {
+    public function __construct(
+        private readonly OfficeRepositoryInterface $offices,
+    ) {}
+
     public function index(): Response
     {
         $urls = [];
@@ -22,6 +27,7 @@ final class SitemapController extends Controller
             '/' => 'home',
             '/serveis' => 'services.index',
             '/oficines' => 'offices.index',
+            '/actualitat' => 'news.index',
             '/equip' => 'team',
             '/contacte' => 'contact',
             '/search' => 'search',
@@ -33,6 +39,25 @@ final class SitemapController extends Controller
                     $this->localizedUrl($route, $locale),
                     $this->priorityForStaticRoute($name, $locale),
                     $this->changeFrequencyForStaticRoute($name)
+                );
+            }
+        }
+
+        foreach (['ca', 'es', 'en'] as $locale) {
+            $urls[] = $this->buildUrlEntry(
+                $this->localizedUrl('/'.trans('routes.careers', [], $locale), $locale),
+                '0.6',
+                'monthly'
+            );
+        }
+
+        // Active offices × 3 locales
+        foreach ($this->offices->findAllActive() as $office) {
+            foreach (['ca', 'es', 'en'] as $locale) {
+                $urls[] = $this->buildUrlEntry(
+                    $this->localizedUrl('/oficines/'.$office->publicSlug($locale), $locale),
+                    '0.8',
+                    'monthly'
                 );
             }
         }
@@ -131,7 +156,7 @@ XML;
     private function changeFrequencyForStaticRoute(string $route): string
     {
         return match ($route) {
-            'home', 'services.index' => 'daily',
+            'home', 'services.index', 'news.index' => 'daily',
             'contact', 'search' => 'weekly',
             default => 'monthly',
         };

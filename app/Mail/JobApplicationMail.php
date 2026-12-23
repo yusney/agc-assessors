@@ -50,7 +50,7 @@ final class JobApplicationMail extends Mailable
 
         return [
             Attachment::fromStorageDisk('private', $this->application->cv_path)
-                ->as('CV_'.$this->application->name.'_'.$this->application->last_name.'.'.pathinfo($this->application->cv_path, PATHINFO_EXTENSION))
+                ->as($this->application->cvDownloadName())
                 ->withMime($this->guessMime()),
         ];
     }

@@ -18,40 +18,8 @@
 
         <div class="w-full lg:w-6/12 relative z-10">
             @if($isNewsletter)
-                <div x-data="{
-                    accepted: false,
-                    showToast: false,
-                    isSubmitting: false,
-                    async submitForm($event) {
-                        $event.preventDefault();
-                        if (!this.accepted) return;
-                        
-                        this.isSubmitting = true;
-                        const form = $event.target;
-                        const formData = new FormData(form);
-                        
-                        try {
-                            const response = await fetch(form.action, {
-                                method: 'POST',
-                                body: formData,
-                                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                            });
-                            
-                            if (response.ok || response.status === 302) {
-                                this.showToast = true;
-                                form.reset();
-                                this.accepted = false;
-                                setTimeout(() => this.showToast = false, 6000);
-                            }
-                        } catch (e) {
-                            console.error('Newsletter submission failed:', e);
-                        } finally {
-                            this.isSubmitting = false;
-                        }
-                    }
-                }">
-                    <div x-show="showToast"
-                         x-init="setTimeout(() => showToast = false, 6000)"
+                <div x-data="newsletterForm(@js(__('messages.home.newsletter_error')))">
+                    <div x-show="showToast" x-cloak role="status"
                          x-transition:enter="transition ease-out duration-300"
                          x-transition:enter-start="opacity-0 -translate-y-2"
                          x-transition:enter-end="opacity-100 translate-y-0"
@@ -66,7 +34,9 @@
                         </div>
                     </div>
 
-                    <form action="{{ route('newsletter.store') }}" method="POST" class="flex flex-col gap-4 max-w-xl mx-auto lg:mx-0 lg:ml-auto" @submit="submitForm">
+                    <p x-show="error" x-text="error" x-cloak role="alert" class="mb-4 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-[15px]"></p>
+
+                    <form action="{{ App\Support\LocalizedUrl::path('/newsletter', app()->getLocale()) }}" method="POST" class="flex flex-col gap-4 max-w-xl mx-auto lg:mx-0 lg:ml-auto" @submit="submitForm">
                         @csrf
                         <x-spam-protection />
                         <div class="flex flex-col sm:flex-row gap-4">

@@ -15,9 +15,13 @@ final class SearchController extends Controller
 {
     private const PER_PAGE = 10;
 
+    private const MAX_PAGE = 10_000;
+
     public function __invoke(Request $request): View
     {
-        $query = trim($request->get('q', ''));
+        $query = $request->query('q');
+        // PostgreSQL rejects NUL bytes and invalid UTF-8.
+        $query = is_string($query) ? trim(str_replace("\0", '', mb_scrub($query))) : '';
         $locale = app()->getLocale();
         $vectorCol = 'search_vector_'.$locale;
         $langConf = match ($locale) {
@@ -30,7 +34,7 @@ final class SearchController extends Controller
         $paginator = null;
 
         if (mb_strlen($query) >= 3) {
-            $page = max(1, (int) $request->get('page', 1));
+            $page = min(self::MAX_PAGE, max(1, (int) $request->query('page', 1)));
             $offset = ($page - 1) * self::PER_PAGE;
 
             $unionSql = "

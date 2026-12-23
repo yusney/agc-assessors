@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Http;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\JobApplication;
+use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use App\Http\Middleware\SpamProtection;
 use App\Mail\JobApplicationMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,6 +19,16 @@ use Tests\TestCase;
 final class WorkWithUsControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_configured_hero_title_is_escaped(): void
+    {
+        SiteSetting::set('careers_page', ['hero_title' => ['ca' => '<script>alert(1)</script>']]);
+
+        $this->get('/work-with-us')
+            ->assertOk()
+            ->assertSee('<script>alert(1)</script>')
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
 
     /** @test */
     public function test_localized_career_pages_render_the_form_action_for_the_current_locale(): void

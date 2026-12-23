@@ -6,6 +6,7 @@ namespace AGC\Filament\Pages;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -26,6 +27,8 @@ use Filament\Schemas\Schema;
  */
 final class SeoSettingsPage extends Page
 {
+    use HasPageShield;
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-magnifying-glass';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Configuración';

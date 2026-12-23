@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AGC\Filament\Pages;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -18,6 +19,8 @@ use Filament\Schemas\Schema;
 
 class SocialMediaSettingsPage extends Page
 {
+    use HasPageShield;
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bars-3';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Configuración';

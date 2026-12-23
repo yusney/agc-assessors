@@ -38,7 +38,16 @@ final class ServicesControllerTest extends TestCase
             ->assertDontSee('href="/en/contacte"', false);
     }
 
-    private function createService(string $slug): void
+    public function test_inactive_service_returns_not_found_in_every_locale(): void
+    {
+        $this->createService('servei-inactiu', active: false);
+
+        foreach (['', '/es', '/en'] as $prefix) {
+            $this->get($prefix.'/serveis/servei-inactiu')->assertNotFound();
+        }
+    }
+
+    private function createService(string $slug, bool $active = true): void
     {
         DB::table('services')->insert([
             'slug' => $slug,
@@ -54,7 +63,7 @@ final class ServicesControllerTest extends TestCase
             ]),
             'seo_title' => json_encode([]),
             'seo_description' => json_encode([]),
-            'active' => 1,
+            'active' => $active,
             'sort_order' => 1,
             'created_at' => now()->toDateTimeString(),
             'updated_at' => now()->toDateTimeString(),

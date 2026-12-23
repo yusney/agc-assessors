@@ -26,7 +26,7 @@ final class ServicesController extends Controller
     {
         $service = $this->services->findBySlug(new Slug($slug));
 
-        abort_if($service === null, 404);
+        abort_if($service === null || ! $service->isActive(), 404);
 
         return view('public.services.show', ['service' => $service]);
     }

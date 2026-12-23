@@ -311,7 +311,7 @@ Este procedimiento recurrente no sustituye el bootstrap P0 explícito del Paso 1
 
 Cada push a `main` o `master` protegido:
 
-1. GitHub Actions ejecuta los quality gates, escanea la imagen y la publica a GHCR (~1-2 min)
+1. GitHub Actions ejecuta los quality gates, escanea la imagen, la arranca contra un PostgreSQL vacío (`docker/smoke-test.sh`) y la publica a GHCR (~2-3 min)
 2. En Dokploy actualizar la referencia al digest de imagen y hacer **Redeploy**. El tag SHA completo solo sirve para localizar y trazar la publicación, porque puede republicarse en un rerun.
 3. No usar `latest` en producción: no es una referencia inmutable
 

@@ -189,6 +189,12 @@ jobs:
           severity: HIGH,CRITICAL
           scanners: vuln
 
+      # Release tags must never point to an image that does not start.
+      - name: Boot candidate image and check its main pages
+        env:
+          CANDIDATE_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.candidate.outputs.digest }}
+        run: bash docker/smoke-test.sh "$CANDIDATE_IMAGE"
+
       # Promote only the scanned digest; carbon-copy mode keeps every alias on
       # that exact digest instead of creating another executable image artifact.
       # Metadata supplies branch, full-SHA, and latest.

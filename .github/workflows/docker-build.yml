@@ -193,7 +193,7 @@ jobs:
       - name: Boot candidate image and check its main pages
         env:
           CANDIDATE_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.candidate.outputs.digest }}
-        run: docker/smoke-test.sh "$CANDIDATE_IMAGE"
+        run: bash docker/smoke-test.sh "$CANDIDATE_IMAGE"
 
       # Promote only the scanned digest; carbon-copy mode keeps every alias on
       # that exact digest instead of creating another executable image artifact.

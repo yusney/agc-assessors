@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 final class NewsletterController extends Controller
@@ -58,12 +59,17 @@ final class NewsletterController extends Controller
 
         $subscriber = NewsletterSubscriberModel::where('email', $data['email'])->where('is_active', true)->first();
 
-        if ($subscriber !== null) {
+        $mailLimit = 'unsubscribe-mail:'.$subscriber?->getKey();
+
+        if ($subscriber !== null && RateLimiter::attempt($mailLimit, 1, static fn (): bool => true, 600)) {
             $mail = new NewsletterUnsubscribeMail($subscriber, app()->getLocale());
 
             // Sent after the response so that neither a failure nor the time it
             // takes reveals who is subscribed.
-            defer(static fn () => rescue(static fn () => Mail::to($subscriber->email)->send($mail)));
+            defer(static fn () => rescue(
+                static fn () => Mail::to($subscriber->email)->send($mail),
+                static fn () => RateLimiter::clear($mailLimit),
+            ));
         }
 
         return view('public.newsletter.unsubscribe-message', [

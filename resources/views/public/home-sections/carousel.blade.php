@@ -1,9 +1,11 @@
 @php
     $items = collect($section->carousel_items ?? [])
         ->map(function (array $item): array {
+            $media = data_get($item, 'media_id') ? \Awcodes\Curator\Models\Media::find((int) $item['media_id']) : null;
             $item['_resolved_image'] = data_get($item, 'media_id')
-                ? (\Awcodes\Curator\Models\Media::find((int) $item['media_id'])?->url)
+                ? \AGC\Infrastructure\Media\ResizedImage::url($media, 1600)
                 : data_get($item, 'image_url');
+            $item['_srcset'] = \AGC\Infrastructure\Media\ResizedImage::srcset($media, [800, 1600]);
             return $item;
         })
         ->filter(fn (array $item): bool => filled($item['_resolved_image']))
@@ -32,8 +34,8 @@
                 $body = data_get($item, 'body.' . app()->getLocale(), data_get($item, 'body.ca', ''));
                 $ctaLabel = data_get($item, 'cta_label.' . app()->getLocale(), data_get($item, 'cta_label.ca', ''));
             @endphp
-            <article x-show="active === {{ $index }}" x-transition.opacity.duration.500ms class="absolute inset-0">
-                <img src="{{ $item['_resolved_image'] }}" alt="{{ $title }}" class="absolute inset-0 w-full h-full object-cover">
+            <article x-show="active === {{ $index }}" @if($index > 0) x-cloak @endif x-transition.opacity.duration.500ms class="absolute inset-0">
+                <img src="{{ $item['_resolved_image'] }}" @if($item['_srcset']) srcset="{{ $item['_srcset'] }}" sizes="(min-width: 1280px) 1216px, 100vw" @endif {!! $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!} alt="{{ $title }}" class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#1E293B]/90 via-[#1E293B]/55 to-[#00346f]/10"></div>
                 <div class="relative z-10 h-full min-h-[520px] flex items-end md:items-center p-8 md:p-14 lg:p-20">
                     <div class="max-w-2xl text-white">

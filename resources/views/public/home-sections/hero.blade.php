@@ -4,14 +4,16 @@
     // Build the slides array: filter entries that have at least one image source
     $slides = collect($heroSlides)
         ->map(function (array $slide): array {
-            $url = null;
-            if (!empty($slide['media_id'])) {
-                $url = \Awcodes\Curator\Models\Media::find($slide['media_id'])?->url;
-            }
+            $media = !empty($slide['media_id']) ? \Awcodes\Curator\Models\Media::find($slide['media_id']) : null;
+            $url = \AGC\Infrastructure\Media\ResizedImage::url($media, 1200);
             if (!$url && !empty($slide['image_url'])) {
                 $url = $slide['image_url'];
             }
-            return ['url' => $url, 'alt' => $slide['image_alt'] ?? ''];
+            return [
+                'url' => $url,
+                'srcset' => \AGC\Infrastructure\Media\ResizedImage::srcset($media, [640, 1200]),
+                'alt' => $slide['image_alt'] ?? '',
+            ];
         })
         ->filter(fn (array $s): bool => !empty($s['url']))
         ->values()
@@ -19,13 +21,17 @@
 
     // Fallback: single legacy image
     if (empty($slides)) {
+        $media = $section->main_image_media_id
+            ? \Awcodes\Curator\Models\Media::find($section->main_image_media_id)
+            : null;
         $singleUrl = $section->main_image_media_id
-            ? (\Awcodes\Curator\Models\Media::find($section->main_image_media_id)?->url)
+            ? \AGC\Infrastructure\Media\ResizedImage::url($media, 1200)
             : $section->image_url;
 
         if ($singleUrl) {
             $slides = [[
                 'url' => $singleUrl,
+                'srcset' => \AGC\Infrastructure\Media\ResizedImage::srcset($media, [640, 1200]),
                 'alt' => data_get($section->settings, 'image_alt.' . app()->getLocale(), $section->localized('title') ?? ''),
             ]];
         }
@@ -34,7 +40,6 @@
     $transition  = data_get($section->settings, 'hero_transition', 'fade');
     $interval    = (int) data_get($section->settings, 'hero_interval', 5);
     $autoplay    = (bool) data_get($section->settings, 'hero_autoplay', true);
-    $slidesJson  = json_encode($slides, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 @endphp
 
 <section class="w-full max-w-[1280px] mx-auto px-6 md:px-8 pt-16 pb-10 md:pt-24 md:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center relative">
@@ -78,14 +83,14 @@
                 <div
                     x-data="{
                         current: 0,
-                        slides: {{ $slidesJson }},
+                        count: {{ count($slides) }},
                         transition: '{{ $transition }}',
                         interval: {{ $interval }} * 1000,
                         autoplay: {{ $autoplay ? 'true' : 'false' }},
                         timer: null,
 
                         init() {
-                            if (this.autoplay && this.slides.length > 1) {
+                            if (this.autoplay && this.count > 1) {
                                 this.startAutoplay();
                             }
                         },
@@ -99,11 +104,11 @@
                         },
 
                         next() {
-                            this.current = (this.current + 1) % this.slides.length;
+                            this.current = (this.current + 1) % this.count;
                         },
 
                         prev() {
-                            this.current = (this.current - 1 + this.slides.length) % this.slides.length;
+                            this.current = (this.current - 1 + this.count) % this.count;
                         },
 
                         goTo(index) {
@@ -111,12 +116,14 @@
                         }
                     }"
                     @mouseenter="stopAutoplay()"
-                    @mouseleave="autoplay && slides.length > 1 && startAutoplay()"
+                    @mouseleave="autoplay && count > 1 && startAutoplay()"
                     class="relative w-full h-full"
                 >
-                    {{-- Slides --}}
-                    <template x-for="(slide, index) in slides" :key="index">
+                    {{-- Slides, rendered on the server so the first image loads without waiting for JavaScript --}}
+                    @foreach($slides as $index => $slide)
                         <div
+                            x-data="{ index: {{ $index }} }"
+                            style="opacity:{{ $index === 0 ? 1 : 0 }};z-index:{{ $index === 0 ? 2 : 1 }}"
                             class="absolute inset-0 w-full h-full"
                             :style="transition === 'slide'
                                 ? (current === index
@@ -133,17 +140,19 @@
                                         : 'opacity:0;transition:opacity 0.7s ease-in-out;z-index:1'))"
                         >
                             <img
-                                :src="slide.url"
-                                :alt="slide.alt"
+                                src="{{ $slide['url'] }}"
+                                @if($slide['srcset']) srcset="{{ $slide['srcset'] }}" sizes="(min-width: 1024px) 50vw, 100vw" @endif
+                                {!! $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!}
+                                alt="{{ $slide['alt'] }}"
                                 class="w-full h-full object-cover object-center"
                             >
                         </div>
-                    </template>
+                    @endforeach
 
                     {{-- Dot navigation (only when multiple slides) --}}
-                    <template x-if="slides.length > 1">
+                    <template x-if="count > 1">
                         <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
-                            <template x-for="(slide, index) in slides" :key="index">
+                            <template x-for="(_, index) in count" :key="index">
                                 <button
                                     @click="goTo(index)"
                                     :class="current === index

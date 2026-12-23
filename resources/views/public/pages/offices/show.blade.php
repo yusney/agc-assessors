@@ -106,8 +106,7 @@
 {{-- Map --}}
 @if(!empty($officeGeoJson))
 <section class="w-full px-6 md:px-8 max-w-[1280px] mx-auto mb-12">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    @vite('resources/js/map.js')
 
     <div id="office-map-show"
          class="relative z-0 isolate w-full rounded-[2rem] overflow-hidden border border-[#E2E8F0] shadow-lg"

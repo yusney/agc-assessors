@@ -7,6 +7,7 @@ namespace AGC\Infrastructure\Persistence\Eloquent\Repositories;
 use AGC\Domain\Shared\ValueObjects\TranslatableString;
 use AGC\Domain\Team\Entities\TeamMember;
 use AGC\Domain\Team\Repositories\TeamMemberRepository;
+use AGC\Infrastructure\Media\ResizedImage;
 use AGC\Infrastructure\Persistence\Eloquent\Models\TeamMemberModel;
 use Awcodes\Curator\Models\Media;
 
@@ -62,7 +63,7 @@ final class EloquentTeamMemberRepository implements TeamMemberRepository
             sortOrder: (int) $model->sort_order,
             active: (bool) $model->active,
             photoUrl: $model->photo_media_id
-                ? Media::find($model->photo_media_id)?->url
+                ? ResizedImage::url(Media::find($model->photo_media_id), 800)
                 : null,
         );
     }

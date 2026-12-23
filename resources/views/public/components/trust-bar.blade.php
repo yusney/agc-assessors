@@ -45,7 +45,7 @@
                     $imageMediaId = $badge['image_media_id'] ?? null;
                     $imageUrl     = null;
                     if ($imageMediaId) {
-                        $imageUrl = \Awcodes\Curator\Models\Media::find($imageMediaId)?->url;
+                        $imageUrl = \AGC\Infrastructure\Media\ResizedImage::url(\Awcodes\Curator\Models\Media::find($imageMediaId), 400);
                     }
                     $title       = $badge['title_' . $locale] ?? $badge['title_ca'] ?? '';
                     $subtitle    = $badge['subtitle_' . $locale] ?? $badge['subtitle_ca'] ?? '';

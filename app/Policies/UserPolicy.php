@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
@@ -24,14 +25,14 @@ class UserPolicy
         return $authUser->can('Create:User');
     }
 
-    public function update(AuthUser $authUser): bool
+    public function update(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('Update:User');
+        return $authUser->can('Update:User') && ! $this->isSuperAdmin($user);
     }
 
-    public function delete(AuthUser $authUser): bool
+    public function delete(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('Delete:User');
+        return $authUser->can('Delete:User') && ! $this->isSuperAdmin($user);
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -39,14 +40,14 @@ class UserPolicy
         return $authUser->can('DeleteAny:User');
     }
 
-    public function restore(AuthUser $authUser): bool
+    public function restore(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('Restore:User');
+        return $authUser->can('Restore:User') && ! $this->isSuperAdmin($user);
     }
 
-    public function forceDelete(AuthUser $authUser): bool
+    public function forceDelete(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('ForceDelete:User');
+        return $authUser->can('ForceDelete:User') && ! $this->isSuperAdmin($user);
     }
 
     public function forceDeleteAny(AuthUser $authUser): bool
@@ -59,13 +60,22 @@ class UserPolicy
         return $authUser->can('RestoreAny:User');
     }
 
-    public function replicate(AuthUser $authUser): bool
+    public function replicate(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('Replicate:User');
+        return $authUser->can('Replicate:User') && ! $this->isSuperAdmin($user);
     }
 
     public function reorder(AuthUser $authUser): bool
     {
         return $authUser->can('Reorder:User');
+    }
+
+    /**
+     * Super admins pass every check before policies run, so this only stops
+     * other roles from taking over a super admin account.
+     */
+    private function isSuperAdmin(User $user): bool
+    {
+        return $user->hasRole('super_admin');
     }
 }

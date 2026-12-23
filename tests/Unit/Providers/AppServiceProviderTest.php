@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Providers;
 
+use App\Models\User;
+use App\Policies\MediaPolicy;
+use App\Policies\UserPolicy;
 use App\Providers\AppServiceProvider;
+use Awcodes\Curator\Models\Media;
 use PHPUnit\Framework\TestCase;
 
 final class AppServiceProviderTest extends TestCase
@@ -27,11 +31,10 @@ final class AppServiceProviderTest extends TestCase
         $this->assertSame('App\\Policies\\TeamMemberModelPolicy', $policy);
     }
 
-    public function test_non_agc_model_returns_null(): void
+    public function test_user_and_media_resolve_to_their_policies(): void
     {
-        $policy = AppServiceProvider::guessPolicyName('App\\Models\\User');
-
-        $this->assertNull($policy);
+        $this->assertSame(UserPolicy::class, AppServiceProvider::guessPolicyName(User::class));
+        $this->assertSame(MediaPolicy::class, AppServiceProvider::guessPolicyName(Media::class));
     }
 
     public function test_arbitrary_model_outside_agc_namespace_returns_null(): void

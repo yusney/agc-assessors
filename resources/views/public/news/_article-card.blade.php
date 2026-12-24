@@ -14,7 +14,7 @@
     </a>
     <div class="flex-grow flex flex-col">
         <div class="flex items-center gap-3 mb-3">
-            <span class="text-[#00B4D8] text-[13px] uppercase tracking-wider font-semibold font-body">
+            <span class="text-[#00758f] text-[13px] uppercase tracking-wider font-semibold font-body">
                 {{ __('messages.nav.news') }}
             </span>
             <span class="text-[#E2E8F0]">•</span>

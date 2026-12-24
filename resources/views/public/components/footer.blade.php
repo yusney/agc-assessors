@@ -24,7 +24,7 @@
                      width="800" height="424" class="h-9 w-auto object-contain">
 
                 @if($description)
-                <p class="text-[14px] text-[#64748B] leading-relaxed max-w-xs">
+                <p class="text-[14px] text-[#56657a] leading-relaxed max-w-xs">
                     {{ $description }}
                 </p>
                 @endif
@@ -32,7 +32,7 @@
 
             {{-- Col 2: Navigation --}}
             <div>
-                <h4 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#94a3b8] mb-5">
+                <h4 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#56657a] mb-5">
                     {{ __('messages.footer.links') }}
                 </h4>
                 <nav class="flex flex-col gap-3">
@@ -40,7 +40,7 @@
                         @php $label = $link['label_' . $locale] ?? $link['label_ca'] ?? ''; @endphp
                         @if($label && !empty($link['url']))
                         <a href="{{ App\Support\LocalizedUrl::link($link['url']) }}"
-                           class="text-[15px] text-[#64748B] font-medium hover:text-[#00346f] tracking-[0.02em] transition-colors duration-300">
+                           class="text-[15px] text-[#56657a] font-medium hover:text-[#00346f] tracking-[0.02em] transition-colors duration-300">
                             {{ $label }}
                         </a>
                         @endif
@@ -52,7 +52,7 @@
             <div class="space-y-6">
                 {{-- Contact --}}
                 <div>
-                    <h4 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#94a3b8] mb-5">
+                    <h4 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#56657a] mb-5">
                         {{ __('messages.footer.contact') }}
                     </h4>
                     <div class="space-y-3.5">
@@ -83,7 +83,7 @@
                 <div class="flex items-center gap-4">
                     @foreach($socials->take(3) as $network)
                     <a href="{{ $network['url'] }}" target="_blank" rel="noopener noreferrer"
-                       class="text-[#64748B] hover:text-[#00346f] transition-all duration-300 hover:-translate-y-0.5"
+                       class="text-[#56657a] hover:text-[#00346f] transition-all duration-300 hover:-translate-y-0.5"
                        aria-label="{{ ucfirst($network['platform']) }}">
                         @include('public.components.social-icon', ['platform' => $network['platform'], 'size' => 'text-[18px]'])
                     </a>
@@ -95,7 +95,7 @@
 
         {{-- Bottom bar: copyright + legal links --}}
         <div class="pt-8 border-t border-[#d9d9e1] flex flex-col md:flex-row items-center justify-between gap-4">
-            <p class="text-[13px] text-[#94a3b8]">
+            <p class="text-[13px] text-[#56657a]">
                 {{ $copyright }}
             </p>
 
@@ -104,13 +104,13 @@
                     @php $label = $link['label_' . $locale] ?? $link['label_ca'] ?? ''; @endphp
                     @if($label && !empty($link['url']))
                     <a href="{{ App\Support\LocalizedUrl::link($link['url']) }}"
-                       class="text-[13px] text-[#94a3b8] hover:text-[#00346f] transition-colors duration-300">
+                       class="text-[13px] text-[#56657a] hover:text-[#00346f] transition-colors duration-300">
                         {{ $label }}
                     </a>
                     @endif
                 @endforeach
                 <a href="{{ App\Support\LocalizedUrl::to('/newsletter/unsubscribe') }}"
-                   class="text-[13px] text-[#94a3b8] hover:text-[#00346f] transition-colors duration-300">
+                   class="text-[13px] text-[#56657a] hover:text-[#00346f] transition-colors duration-300">
                     {{ __('messages.footer.newsletter_unsubscribe') }}
                 </a>
             </nav>

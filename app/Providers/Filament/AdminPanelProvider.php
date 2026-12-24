@@ -12,6 +12,7 @@ use AGC\Filament\Pages\TrustBarSettingsPage;
 use AGC\Filament\Pages\WorkWithUsSettingsPage;
 use AGC\Filament\Resources\HomeSectionResource;
 use AGC\Filament\Resources\JobApplicationResource;
+use AGC\Filament\Resources\McpTokenResource;
 use AGC\Filament\Resources\MenuItemResource;
 use AGC\Filament\Resources\NewsletterSubscriberResource;
 use AGC\Filament\Resources\NewsResource;
@@ -94,6 +95,7 @@ final class AdminPanelProvider extends PanelProvider
                 MenuItemResource::class,
                 OfficeResource::class,
                 UserResource::class,
+                McpTokenResource::class,
             ])
             ->plugins([
                 CuratorPlugin::make()

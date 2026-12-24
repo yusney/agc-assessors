@@ -27,7 +27,6 @@
 /resources/views/mcp
 /resources/views/errors
 /stubs
-/routes/ai.php
 /config/blade-heroicons.php
 /config/blade-icons.php
 /config/boost.php

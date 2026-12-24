@@ -44,7 +44,7 @@ final class McpReadTest extends McpTestCase
     public function test_settings_never_reveal_the_private_destination_emails(): void
     {
         SiteSetting::set('contact_settings', ['phone' => '+34 1', 'title' => ['ca' => 'Contacte'], 'contact_destination_email' => 'private@example.com']);
-        SiteSetting::set('careers_page', ['hero_title' => ['ca' => 'Feina'], 'form_destination_email' => 'private@example.com']);
+        SiteSetting::set('careers_page', ['hero_title' => ['ca' => 'Feina'], 'form_privacy_text' => ['ca' => 'Privacitat'], 'form_destination_email' => 'private@example.com']);
         SiteSetting::set('seo.global.es.title', 'AGC');
         SiteSetting::set('other', ['x' => 'private@example.com']);
 
@@ -54,6 +54,7 @@ final class McpReadTest extends McpTestCase
             $this->assertStringNotContainsString('private@example.com', $result['text']);
         }
         $this->assertSame(['title' => ['ca' => 'Contacte'], 'phone' => '+34 1'], array_reverse($this->callTool('get-content', ['type' => 'setting', 'id' => 'contact_settings'])['data']['fields']));
+        $this->assertSame('Privacitat', $this->callTool('get-content', ['type' => 'setting', 'id' => 'careers_page'])['data']['fields']['form_privacy_text']['ca']);
         $this->assertSame('AGC', $this->callTool('get-content', ['type' => 'setting', 'id' => 'seo.global.es.title'])['data']['fields']['value']);
         $this->assertTrue($this->callTool('get-content', ['type' => 'setting', 'id' => 'other'])['error']);
     }

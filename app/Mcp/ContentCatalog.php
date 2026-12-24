@@ -43,7 +43,7 @@ final class ContentCatalog
             'team_member' => new ContentType('Team members', TeamMemberModel::class, 'name', ['name', 'role.*', 'bio.*', 'sort_order', 'active'], ['active']),
             'news' => new ContentType('News articles', NewsModel::class, 'title', ['title.*', 'excerpt.*', 'body.*', ...$seo], ['slug', 'published', 'published_at']),
             'page' => new ContentType('Pages such as the legal notice', PageModel::class, 'title', ['title.*', 'content.*', ...$seo], ['slug', 'published']),
-            'menu_item' => new ContentType('Main menu', MenuItem::class, 'label', ['label.*', 'sort_order', 'is_active'], ['is_active']),
+            'menu_item' => new ContentType('Main menu', MenuItem::class, 'label', ['label.*', 'url_path', 'sort_order', 'is_active'], ['is_active']),
         ];
     }
 
@@ -64,8 +64,8 @@ final class ContentCatalog
             'navbar_cta' => ['title' => 'Button of the top bar', 'fields' => [...$labels, 'url']],
             'social_networks' => ['title' => 'Social networks', 'fields' => ['*.platform', '*.url', '*.is_active']],
             'careers_page' => ['title' => 'Work with us page', 'fields' => [
-                'hero_title.*', 'hero_subtitle.*', 'hero_cta_text.*', 'benefits.*.icon', 'benefits.*.title.*', 'benefits.*.description.*',
-                'form_intro.*', 'form_success_message.*', 'footer_cta_title.*', 'footer_cta_button_text.*',
+                'hero_title.*', 'hero_subtitle.*', 'hero_cta_text.*', 'hero_cta_url', 'benefits.*.icon', 'benefits.*.title.*', 'benefits.*.description.*',
+                'form_intro.*', 'form_privacy_text.*', 'form_success_message.*', 'footer_cta_title.*', 'footer_cta_button_text.*',
             ]],
         ];
 

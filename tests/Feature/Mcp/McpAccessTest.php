@@ -32,7 +32,22 @@ final class McpAccessTest extends McpTestCase
     {
         $this->actingAs($this->admin);
         $this->rpc(null, 'tools/list')->assertUnauthorized();
-        $this->get('/mcp')->assertStatus(405);
+        $this->get('/mcp')->assertUnauthorized();
+        $this->delete('/mcp')->assertUnauthorized();
+    }
+
+    public function test_malformed_requests_are_refused_before_anything_else(): void
+    {
+        $this->postJson('/mcp', ['method' => 'x'], ['MCP-Protocol-Version' => '1999-01-01'])->assertUnauthorized();
+        $this->postJson('/mcp', ['method' => 'x'], ['Origin' => 'https://evil.example'])->assertUnauthorized();
+    }
+
+    public function test_assistant_traffic_does_not_use_up_the_limit_of_the_public_forms(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->rpc('agc_wrong', 'tools/list');
+        }
+        $this->assertNotSame(429, $this->post('/newsletter', [])->getStatusCode());
     }
 
     public function test_tokens_stop_when_revoked_expired_or_when_their_creator_loses_the_role(): void

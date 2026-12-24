@@ -21,7 +21,7 @@
             <div class="space-y-5">
                 <img src="{{ asset('images/logo.webp') }}"
                      alt="AGC Assessors"
-                     class="h-9 w-auto object-contain">
+                     width="800" height="424" class="h-9 w-auto object-contain">
 
                 @if($description)
                 <p class="text-[14px] text-[#64748B] leading-relaxed max-w-xs">
@@ -39,7 +39,7 @@
                     @foreach($navLinks as $link)
                         @php $label = $link['label_' . $locale] ?? $link['label_ca'] ?? ''; @endphp
                         @if($label && !empty($link['url']))
-                        <a href="{{ $link['url'] }}"
+                        <a href="{{ App\Support\LocalizedUrl::link($link['url']) }}"
                            class="text-[15px] text-[#64748B] font-medium hover:text-[#00346f] tracking-[0.02em] transition-colors duration-300">
                             {{ $label }}
                         </a>
@@ -59,7 +59,7 @@
                         @if($phone)
                         <a href="tel:{{ $phone }}"
                            class="flex items-center gap-3 text-[14px] text-[#0f172a] hover:text-[#00346f] transition-colors duration-300 group w-fit">
-                            <span class="material-symbols-outlined text-[#00346f] text-[18px] group-hover:-translate-y-0.5 transition-transform">call</span>
+                            <span class="material-symbols-outlined text-[#00346f] text-[18px] group-hover:-translate-y-0.5 transition-transform">&#xe0b0;</span>
                             <span>{{ $phone }}</span>
                         </a>
                         @endif
@@ -67,7 +67,7 @@
                         @if($emailAddr)
                         <a href="mailto:{{ $emailAddr }}"
                            class="flex items-center gap-3 text-[14px] text-[#0f172a] hover:text-[#00346f] transition-colors duration-300 group w-fit">
-                            <span class="material-symbols-outlined text-[#00346f] text-[18px] group-hover:-translate-y-0.5 transition-transform">mail</span>
+                            <span class="material-symbols-outlined text-[#00346f] text-[18px] group-hover:-translate-y-0.5 transition-transform">&#xe0be;</span>
                             <span>{{ $emailAddr }}</span>
                         </a>
                         @endif
@@ -103,13 +103,13 @@
                 @foreach($legalLinks as $link)
                     @php $label = $link['label_' . $locale] ?? $link['label_ca'] ?? ''; @endphp
                     @if($label && !empty($link['url']))
-                    <a href="{{ $link['url'] }}"
+                    <a href="{{ App\Support\LocalizedUrl::link($link['url']) }}"
                        class="text-[13px] text-[#94a3b8] hover:text-[#00346f] transition-colors duration-300">
                         {{ $label }}
                     </a>
                     @endif
                 @endforeach
-                <a href="{{ route('newsletter.unsubscribe.form') }}"
+                <a href="{{ App\Support\LocalizedUrl::to('/newsletter/unsubscribe') }}"
                    class="text-[13px] text-[#94a3b8] hover:text-[#00346f] transition-colors duration-300">
                     {{ __('messages.footer.newsletter_unsubscribe') }}
                 </a>

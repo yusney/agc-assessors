@@ -66,11 +66,11 @@
         @if($items->count() > 1)
             <div class="absolute bottom-6 right-6 z-20 flex items-center gap-3">
                 <button type="button" x-on:click="active = active === 0 ? count - 1 : active - 1" class="w-11 h-11 rounded-full bg-white/90 text-[#1E293B] hover:bg-white transition-colors flex items-center justify-center">
-                    <span class="material-symbols-outlined">chevron_left</span>
+                    <span class="material-symbols-outlined">&#xe408;</span>
                     <span class="sr-only">Previous slide</span>
                 </button>
                 <button type="button" x-on:click="active = active === count - 1 ? 0 : active + 1" class="w-11 h-11 rounded-full bg-white/90 text-[#1E293B] hover:bg-white transition-colors flex items-center justify-center">
-                    <span class="material-symbols-outlined">chevron_right</span>
+                    <span class="material-symbols-outlined">&#xe409;</span>
                     <span class="sr-only">Next slide</span>
                 </button>
             </div>

@@ -48,7 +48,7 @@
          style="min-height: 380px;"></div>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function () { whenMapVisible('offices-map-page', function (L) {
         var offices = @json($officesGeoJson);
         var map = L.map('offices-map-page', { scrollWheelZoom: false, zoomControl: true });
 
@@ -82,7 +82,7 @@
         } else {
             map.setView([41.3879, 2.16992], 7);
         }
-    });
+    }); });
     </script>
 </section>
 @endif
@@ -164,7 +164,7 @@
                     <meta itemprop="addressCountry" content="ES">
 
                     <div class="flex items-start gap-2.5">
-                        <span class="material-symbols-outlined text-[18px] text-[#00B4D8] mt-0.5 flex-shrink-0" aria-hidden="true">location_on</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#00B4D8] mt-0.5 flex-shrink-0" aria-hidden="true">&#xe0c8;</span>
                         <span class="text-[14px] text-[#424751] leading-snug">
                             {{ $office->address()->get($locale) }}
                         </span>
@@ -172,7 +172,7 @@
 
                     @if($office->phone())
                     <div class="flex items-center gap-2.5">
-                        <span class="material-symbols-outlined text-[18px] text-[#64748B] flex-shrink-0" aria-hidden="true">call</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#64748B] flex-shrink-0" aria-hidden="true">&#xe0b0;</span>
                         <a href="tel:{{ $office->phone() }}"
                            itemprop="telephone"
                            class="text-[14px] text-[#424751] hover:text-[#00346f] transition-colors">
@@ -183,7 +183,7 @@
 
                     @if($office->email())
                     <div class="flex items-center gap-2.5">
-                        <span class="material-symbols-outlined text-[18px] text-[#64748B] flex-shrink-0" aria-hidden="true">mail</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#64748B] flex-shrink-0" aria-hidden="true">&#xe0be;</span>
                         <a href="mailto:{{ $office->email() }}"
                            itemprop="email"
                            class="text-[14px] text-[#424751] hover:text-[#00346f] transition-colors">
@@ -194,7 +194,7 @@
 
                     @if($hours !== '')
                     <div class="flex items-start gap-2.5">
-                        <span class="material-symbols-outlined text-[18px] text-[#64748B] mt-0.5 flex-shrink-0" aria-hidden="true">schedule</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#64748B] mt-0.5 flex-shrink-0" aria-hidden="true">&#xe192;</span>
                         <span class="text-[14px] text-[#64748B] leading-snug whitespace-pre-line">
                             {{ $hours }}
                         </span>
@@ -214,7 +214,7 @@
                     <a href="{{ $officePath($office->publicSlug($locale)) }}"
                        class="inline-flex items-center gap-2 text-[14px] font-semibold text-[#00346f] border-b-2 border-[#00346f]/30 hover:border-[#00346f] pb-0.5 transition-colors w-fit group/link">
                         {{ __('messages.offices.see_office') }}
-                        <span class="material-symbols-outlined text-[16px] transition-transform group-hover/link:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+                        <span class="material-symbols-outlined text-[16px] transition-transform group-hover/link:translate-x-0.5" aria-hidden="true">&#xe5c8;</span>
                     </a>
                     @if($office->lat() !== null && $office->lng() !== null)
                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ $office->lat() }},{{ $office->lng() }}"

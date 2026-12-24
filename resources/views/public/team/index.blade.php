@@ -33,7 +33,7 @@
                 @else
                     <div class="w-full h-full bg-gradient-to-br from-[#e7e8ef] to-[#c2c6d3]
                                 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[#64748B] text-[48px]">person</span>
+                        <span class="material-symbols-outlined text-[#64748B] text-[48px]">&#xe7fd;</span>
                     </div>
                 @endif
             </div>

@@ -27,7 +27,7 @@
                          x-transition:leave-start="opacity-100 translate-y-0"
                          x-transition:leave-end="opacity-0 -translate-y-4"
                          class="mb-4 p-5 rounded-2xl bg-green-50 border border-green-200 flex items-start gap-4 shadow-sm">
-                        <span class="material-symbols-outlined text-green-600 text-[28px] flex-shrink-0">check_circle</span>
+                        <span class="material-symbols-outlined text-green-600 text-[28px] flex-shrink-0">&#xe86c;</span>
                         <div>
                             <p class="text-green-900 font-semibold text-[16px] leading-tight mb-1">{{ __('messages.home.newsletter_success') }}</p>
                             <p class="text-green-700 text-[14px]">{{ __('messages.home.newsletter_legal') }}</p>
@@ -45,7 +45,7 @@
                                     :disabled="!accepted || isSubmitting"
                                     :class="(!accepted || isSubmitting) ? 'opacity-50 cursor-not-allowed' : ''">
                                 <span x-show="!isSubmitting">{{ $section->localized('cta_label') }}</span>
-                                <span x-show="isSubmitting" class="material-symbols-outlined animate-spin">progress_activity</span>
+                                <span x-show="isSubmitting" class="material-symbols-outlined animate-spin">&#xe9d0;</span>
                             </button>
                         </div>
                         <div class="flex items-start gap-3">

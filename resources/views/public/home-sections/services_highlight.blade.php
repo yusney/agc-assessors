@@ -19,7 +19,7 @@
         return [$service->slug()->value() => [
             'name'        => $service->name()->get(app()->getLocale()),
             'description' => strip_tags(Str::limit($service->description()->get(app()->getLocale()), 200)),
-            'icon'        => data_get($item, 'icon', 'star'),
+            'icon'        => App\Support\MaterialIcon::glyph(data_get($item, 'icon') ?: 'star'),
             'coverUrl'    => $service->coverUrl() ?? '',
             'url'         => url('/serveis/' . $service->slug()->value()),
         ]];
@@ -33,7 +33,7 @@
         modalOpen: false,
         modalName: "",
         modalDescription: "",
-        modalIcon: "star",
+        modalIcon: "",
         modalCoverUrl: "",
         modalUrl: "",
         modalData: @json($modalData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
@@ -68,7 +68,7 @@
                 >
                     <div class="mb-6">
                         <span class="material-symbols-outlined text-[#0f172a] group-hover:text-[#00346f] transition-colors text-[40px]" style="font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 40">
-                            {{ data_get($item, 'icon', 'star') }}
+                            {{ App\Support\MaterialIcon::glyph(data_get($item, 'icon') ?: 'star') }}
                         </span>
                     </div>
                     <h3 class="font-headline font-medium text-[20px] text-[#0f172a] mb-3">

@@ -53,7 +53,7 @@
            class="inline-flex items-center text-[#64748B] hover:text-[#00346f] text-[14px]
                   transition-colors group mb-10 animate-fade-in">
             <span class="material-symbols-outlined text-[18px] mr-1.5
-                         group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                         group-hover:-translate-x-1 transition-transform">&#xe5c4;</span>
             {{ __('messages.services.back') }}
         </a>
 
@@ -86,7 +86,7 @@
                 <a href="#content" class="inline-flex items-center gap-2 text-[#00346f] font-medium text-[15px]
                    hover:gap-3 transition-all animate-fade-in-up delay-400">
                     {{ __('messages.services.cta') }}
-                    <span class="material-symbols-outlined text-[18px]">arrow_downward</span>
+                    <span class="material-symbols-outlined text-[18px]">&#xe5db;</span>
                 </a>
             </div>
 

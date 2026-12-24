@@ -34,7 +34,7 @@
            class="flex items-center flex-shrink-0 mr-6">
             <img src="{{ asset('images/logo.webp') }}"
                  alt="AGC Assessors"
-                 class="h-10 w-auto object-contain">
+                 width="800" height="424" class="h-10 w-auto object-contain">
         </a>
 
         {{-- Desktop nav with overflow --}}
@@ -273,7 +273,7 @@
                      x-transition:leave-end="opacity-0 -translate-y-1"
                      class="absolute top-full right-0 mt-3 z-50">
                     <div class="bg-white rounded-2xl shadow-lg border border-[#E2E8F0] p-3">
-                        <form action="{{ route('search') }}" method="GET" class="flex items-center gap-2">
+                        <form action="{{ App\Support\LocalizedUrl::to('/search') }}" method="GET" class="flex items-center gap-2">
                             <input
                                 x-ref="searchInput"
                                 type="text"
@@ -388,7 +388,7 @@
 
             {{-- Mobile search --}}
             <li class="pt-2">
-                <a href="{{ route('search') }}"
+                <a href="{{ App\Support\LocalizedUrl::to('/search') }}"
                    class="flex items-center gap-2 py-2.5 text-[#1E293B] hover:text-[#00346f] font-medium transition-colors">
                     <span class="material-symbols-outlined text-[20px]">&#xe8b6;</span>
                     {{ __('messages.nav.search') }}

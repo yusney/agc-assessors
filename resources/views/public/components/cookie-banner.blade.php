@@ -1,10 +1,11 @@
 @php
 $locale = app()->getLocale();
-$cookiePolicyUrl = route('pages.show', ['slug' => 'cookie-policy']);
+$cookiePolicyUrl = App\Support\LocalizedUrl::to('/pages/cookie-policy');
 @endphp
 
 {{-- Cookie Consent Banner --}}
 <div
+    id="cookie-banner"
     x-data="cookieBanner()"
     x-show="visible"
     x-transition:enter="transition ease-out duration-300"
@@ -140,6 +141,11 @@ $cookiePolicyUrl = route('pages.show', ['slug' => 'cookie-policy']);
 </div>
 
 <script>
+// Show the notice right away instead of waiting for the JavaScript bundle.
+if (localStorage.getItem('cookieConsent') === null) {
+    document.getElementById('cookie-banner').style.display = '';
+}
+
 function cookieBanner() {
     const STORAGE_KEY = 'cookieConsent';
     const stored = localStorage.getItem(STORAGE_KEY);

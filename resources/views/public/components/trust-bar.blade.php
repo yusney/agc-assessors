@@ -70,7 +70,7 @@
                         @if($imageUrl)
                             <img src="{{ $imageUrl }}" alt="{{ $title }}" class="w-10 h-10 object-contain">
                         @else
-                            <span class="material-symbols-outlined text-[#00346f] text-[28px]">{{ $icon }}</span>
+                            <span class="material-symbols-outlined text-[#00346f] text-[28px]">{{ App\Support\MaterialIcon::glyph($icon) }}</span>
                         @endif
                     </div>
                     <div>

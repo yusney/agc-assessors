@@ -62,6 +62,19 @@ final class LocalizedUrl
     }
 
     /**
+     * Localize a link typed in the panel. External links, anchors and paths
+     * outside the public pages are returned as they are.
+     */
+    public static function link(string $url): string
+    {
+        if (! preg_match('~^/(?!/|storage/|admin(/|$))~', $url)) {
+            return $url;
+        }
+
+        return self::path(self::withoutLocale($url));
+    }
+
+    /**
      * Determine the active locale from the current request URL, independent of
      * app()->getLocale() which may be stale at view-render time.
      */

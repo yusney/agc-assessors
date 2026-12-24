@@ -11,7 +11,7 @@
                 {{ __('messages.newsletter.email_unsubscribe_link') }}
             </a>
             &nbsp;·&nbsp;
-            <a href="{{ route('pages.show', ['slug' => 'privacy-policy']) }}" style="color: #64748b; text-decoration: underline;">
+            <a href="{{ App\Support\LocalizedUrl::to('/pages/privacy-policy') }}" style="color: #64748b; text-decoration: underline;">
                 {{ __('messages.footer.privacy') }}
             </a>
         </p>

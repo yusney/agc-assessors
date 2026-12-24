@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Http;
+
+use AGC\Infrastructure\Persistence\Eloquent\Models\EloquentOffice;
+use AGC\Infrastructure\Persistence\Eloquent\Models\HomeSection;
+use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
+use App\Support\LocalizedUrl;
+use App\Support\MaterialIcon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Finder\Finder;
+use Tests\TestCase;
+
+final class HomeSpeedAndLinksTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @return array<string, array{string, string}> */
+    public static function locales(): array
+    {
+        return ['ca' => ['/', ''], 'es' => ['/es', '/es'], 'en' => ['/en', '/en']];
+    }
+
+    #[DataProvider('locales')]
+    public function test_shared_links_keep_the_language_of_the_page(string $page, string $prefix): void
+    {
+        config(['app.url' => 'https://agc.test']);
+        SiteSetting::set('footer', ['legal_links' => [['label_ca' => 'Legal', 'url' => '/pages/legal-notice']]]);
+
+        $html = (string) $this->get($page)->assertOk()->getContent();
+
+        $this->assertStringContainsString('action="https://agc.test'.$prefix.'/search"', $html);
+        $this->assertStringContainsString('href="https://agc.test'.$prefix.'/search"', $html);
+        $this->assertStringContainsString('href="https://agc.test'.$prefix.'/newsletter/unsubscribe"', $html);
+        $this->assertStringContainsString('href="https://agc.test'.$prefix.'/pages/cookie-policy"', $html);
+        $this->assertStringContainsString('href="'.$prefix.'/pages/legal-notice"', $html);
+        $this->assertStringContainsString('agc.test'.$prefix.'/search?q=', str_replace('\/', '/', $html));
+    }
+
+    public function test_only_internal_pages_are_localized(): void
+    {
+        app()->setLocale('es');
+
+        $this->assertSame('/es/contacte', LocalizedUrl::link('/contacte'));
+        $this->assertSame('/es/contacte', LocalizedUrl::link('/en/contacte'));
+        $this->assertSame('/es/', LocalizedUrl::link('/'));
+        foreach (['https://example.com/a', '//example.com', 'mailto:a@example.com', '#top', '/storage/file.pdf', '/admin'] as $url) {
+            $this->assertSame($url, LocalizedUrl::link($url));
+        }
+    }
+
+    public function test_cookie_notice_does_not_wait_for_the_javascript_bundle(): void
+    {
+        $html = view('public.components.cookie-banner')->render();
+
+        $this->assertMatchesRegularExpression('/id="cookie-banner".*<script>[^<]*cookie-banner[^<]*style\.display/s', $html);
+    }
+
+    public function test_map_is_only_prepared_when_visible(): void
+    {
+        EloquentOffice::create([
+            'name' => ['ca' => 'Oficina'], 'address' => ['ca' => 'Carrer 1'], 'city' => ['ca' => 'Granollers'],
+            'slug' => ['ca' => 'granollers'], 'lat' => 41.6, 'lng' => 2.28, 'is_active' => true,
+        ]);
+        HomeSection::create(['type' => 'offices_map', 'slug' => 'map', 'title' => ['ca' => 'Mapa'], 'sort_order' => 1, 'is_active' => true]);
+
+        foreach (['/' => 'offices-map-home', '/oficines' => 'offices-map-page', '/oficines/granollers' => 'office-map-show'] as $page => $id) {
+            $this->get($page)->assertOk()->assertSee("whenMapVisible('{$id}'", false);
+        }
+    }
+
+    public function test_small_icon_font_covers_every_icon_of_the_public_site(): void
+    {
+        $known = config('icons');
+        preg_match('/unicode-range:([^;]+);/', (string) file_get_contents(resource_path('css/icons.css')), $match);
+        $range = array_map(fn (string $code): string => strtolower(substr(trim($code), 2)), explode(',', $match[1]));
+
+        $this->assertEqualsCanonicalizing([...array_values(array_unique($known)), '20'], $range);
+
+        foreach (Finder::create()->files()->in(resource_path('views/public'))->name('*.blade.php') as $file) {
+            preg_match_all('/material-symbols-outlined(?:[^>]|(?<=[=-])>)*>\s*(?:&#x([0-9a-f]+);|([a-z][a-z_0-9]+)\s*<)/', $file->getContents(), $icons, PREG_SET_ORDER);
+            foreach ($icons as $icon) {
+                $this->assertArrayNotHasKey(2, $icon, $file->getFilename().' writes an icon by name: '.($icon[2] ?? ''));
+                $this->assertContains($icon[1], $known, $file->getFilename());
+            }
+        }
+
+        $this->assertSame("\u{e5c8}", MaterialIcon::glyph('arrow_forward'));
+        $this->assertSame('rocket_launch', MaterialIcon::glyph('rocket_launch'));
+    }
+}

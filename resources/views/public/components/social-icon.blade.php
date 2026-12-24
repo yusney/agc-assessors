@@ -39,5 +39,5 @@
         @break
 
     @default
-        <span class="material-symbols-outlined {{ $size }}">link</span>
+        <span class="material-symbols-outlined {{ $size }}">&#xe157;</span>
 @endswitch

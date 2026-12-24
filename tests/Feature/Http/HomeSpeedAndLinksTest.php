@@ -45,6 +45,31 @@ final class HomeSpeedAndLinksTest extends TestCase
     }
 
     #[DataProvider('locales')]
+    public function test_every_office_card_can_be_reached_and_used(string $page, string $prefix): void
+    {
+        foreach (range(1, 7) as $n) {
+            EloquentOffice::create([
+                'name' => ['ca' => 'Oficina '.$n], 'slug' => ['ca' => 'oficina-'.$n], 'address' => ['ca' => 'Carrer '.$n], 'city' => ['ca' => 'Ciutat '.$n],
+                'phone' => '+34 93 000 00 0'.$n, 'lat' => 41.6, 'lng' => 2.2, 'is_active' => true,
+            ]);
+        }
+        HomeSection::create(['type' => 'offices_map', 'slug' => 'map', 'title' => ['ca' => 'Mapa'], 'sort_order' => 1, 'is_active' => true]);
+
+        $dom = new DOMDocument;
+        @$dom->loadHTML('<?xml encoding="utf-8"?>'.$this->get($page)->assertOk()->getContent());
+        $xpath = new DOMXPath($dom);
+
+        $this->assertSame(6, $xpath->query('//ul[@data-offices-track]/li')->length);
+        $this->assertSame(0, $xpath->query('//ul[@data-offices-track]//*[@inert or @*[name()=":inert"]]')->length);
+        foreach (range(1, 6) as $n) {
+            $card = '//ul[@data-offices-track]/li['.$n.']';
+            $this->assertSame($prefix.'/oficines/oficina-'.$n, $xpath->evaluate('string('.$card.'//a[contains(@href, "/oficines/")]/@href)'));
+            $this->assertSame('tel:+3493000000'.$n, $xpath->evaluate('string('.$card.'//a[starts-with(@href, "tel:")]/@href)'));
+        }
+        $this->assertSame(2, $xpath->query('//button[@data-offices-nav and @aria-label != ""]')->length);
+    }
+
+    #[DataProvider('locales')]
     public function test_section_and_news_links_keep_the_language_of_the_page(string $page, string $prefix): void
     {
         $news = NewsModel::create(['slug' => 'nova', 'title' => ['ca' => 'Nova'], 'excerpt' => ['ca' => 'x'], 'body' => ['ca' => 'x'], 'published' => true, 'published_at' => now()->subDay()]);

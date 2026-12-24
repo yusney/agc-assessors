@@ -92,4 +92,44 @@ Alpine.data('heroCarousel', ({ count, interval, autoplay }) => ({
     },
 }));
 
+Alpine.data('officesCarousel', (count) => ({
+    atStart: true,
+    atEnd: true,
+    position: '',
+
+    init() {
+        new ResizeObserver(() => this.update()).observe(this.$refs.track);
+    },
+
+    // Distance between two cards, how many fit whole, and the first one in view.
+    measure() {
+        const track = this.$refs.track;
+        const [first, second] = track.children;
+        const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+        const visible = Math.max(1, Math.floor((track.clientWidth + step - first.offsetWidth + 1) / step));
+
+        return { track, step, visible };
+    },
+
+    update() {
+        const { track, step, visible } = this.measure();
+        const end = track.scrollWidth - track.clientWidth;
+
+        this.atStart = track.scrollLeft <= 2;
+        this.atEnd = track.scrollLeft >= end - 2;
+
+        const from = this.atEnd ? Math.max(1, count - visible + 1) : Math.round(track.scrollLeft / step) + 1;
+        const to = Math.min(count, from + visible - 1);
+        this.position = `${from === to ? from : `${from}–${to}`} / ${count}`;
+    },
+
+    move(direction) {
+        const { track, step, visible } = this.measure();
+        const index = Math.round(track.scrollLeft / step) + direction * visible;
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        track.scrollTo({ left: index * step, behavior: calm ? 'auto' : 'smooth' });
+    },
+}));
+
 Alpine.start();

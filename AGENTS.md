@@ -146,7 +146,7 @@ docker compose run --rm node sh -c "npm install -g pnpm && pnpm build"
 
 - Tailwind 4 — tokens in `@theme {}` block in `app.css`. No `tailwind.config.js`.
 - Design system: Outfit (headlines), Inter (body), primary `#00346f`, accent `#00B4D8`
-- Material Symbols Outlined via Google Fonts CDN in `layouts/public.blade.php`
+- Material Symbols Outlined, self-hosted. Public views write icons by code (`&#xe5c8;`) or with `App\Support\MaterialIcon::glyph($name)`; list them in `config/icons.php` and run `resources/fonts/subset-icons.py`
 - Alpine.js for interactivity
 - pnpm lockfile: `pnpm-lock.yaml`
 

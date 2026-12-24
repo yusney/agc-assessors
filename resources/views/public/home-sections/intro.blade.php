@@ -55,7 +55,7 @@
                     <div class="pt-4">
                         <a href="{{ $ctaUrl }}" class="btn-primary w-full sm:w-auto text-[16px] px-8 py-4">
                             {{ $ctaLabel }}
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">&#xe5c8;</span>
                         </a>
                     </div>
                 @endif

@@ -43,7 +43,7 @@
     <div id="offices-map-home" class="relative z-0 isolate w-full rounded-2xl overflow-hidden mb-10" style="min-height: 400px;"></div>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function () { whenMapVisible('offices-map-home', function (L) {
         var offices = @json($officesForMap);
         var baseUrl  = @json($officesUrl);
         var map = L.map('offices-map-home', { scrollWheelZoom: false });
@@ -114,7 +114,7 @@
         } else {
             map.setView([41.3879, 2.16992], 7);
         }
-    });
+    }); });
     </script>
     @endif
 
@@ -136,7 +136,7 @@
                    bg-white border border-[#E2E8F0] rounded-full shadow-sm
                    hover:border-[#00346f] hover:shadow-md transition-all duration-300
                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
-            <span class="material-symbols-outlined text-[20px] text-[#424751]">chevron_left</span>
+            <span class="material-symbols-outlined text-[20px] text-[#424751]">&#xe408;</span>
         </button>
 
         {{-- Carousel track --}}
@@ -172,7 +172,7 @@
 
                     {{-- Address + city --}}
                     <div class="flex items-start gap-2 mb-2">
-                        <span class="material-symbols-outlined text-[#00B4D8] text-[18px] flex-shrink-0 mt-0.5">location_on</span>
+                        <span class="material-symbols-outlined text-[#00B4D8] text-[18px] flex-shrink-0 mt-0.5">&#xe0c8;</span>
                         <span class="text-[14px] text-[#64748B] leading-snug">
                             {{ $office->address()->get(app()->getLocale()) }},
                             {{ $office->city()->get(app()->getLocale()) }}
@@ -182,7 +182,7 @@
                     {{-- Phone (optional) --}}
                     @if($office->phone())
                         <div class="flex items-center gap-2 mb-2">
-                            <span class="material-symbols-outlined text-[#64748B] text-[18px] flex-shrink-0">call</span>
+                            <span class="material-symbols-outlined text-[#64748B] text-[18px] flex-shrink-0">&#xe0b0;</span>
                             <a href="tel:{{ $office->phone() }}"
                                class="text-[14px] text-[#424751] hover:text-[#00346f] transition-colors">
                                 {{ $office->phone() }}
@@ -193,7 +193,7 @@
                     {{-- Email (optional) --}}
                     @if($office->email())
                         <div class="flex items-center gap-2 mb-2">
-                            <span class="material-symbols-outlined text-[#64748B] text-[18px] flex-shrink-0">mail</span>
+                            <span class="material-symbols-outlined text-[#64748B] text-[18px] flex-shrink-0">&#xe0be;</span>
                             <a href="mailto:{{ $office->email() }}"
                                class="text-[14px] text-[#424751] hover:text-[#00346f] transition-colors">
                                 {{ $office->email() }}
@@ -213,7 +213,7 @@
                         <a href="{{ $cardHref }}"
                            class="inline-flex items-center justify-between gap-1 text-[14px] text-[#00346f] font-semibold hover:text-[#00B4D8] transition-colors">
                             {{ __('messages.offices.see_office') }}
-                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                            <span class="material-symbols-outlined text-[18px]">&#xe5c8;</span>
                         </a>
                         @if($office->lat() !== null && $office->lng() !== null)
                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ $office->lat() }},{{ $office->lng() }}"
@@ -242,12 +242,12 @@
                    bg-white border border-[#E2E8F0] rounded-full shadow-sm
                    hover:border-[#00346f] hover:shadow-md transition-all duration-300
                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
-            <span class="material-symbols-outlined text-[20px] text-[#424751]">chevron_right</span>
+            <span class="material-symbols-outlined text-[20px] text-[#424751]">&#xe409;</span>
         </button>
 
         {{-- Dot indicators --}}
         <div
-            class="flex justify-center gap-2 mt-6"
+            class="flex justify-center mt-6"
             aria-live="polite"
             x-show="totalPages > 1">
             <template x-for="n in totalPages" :key="n">
@@ -257,10 +257,9 @@
                     x-on:keydown="onKeydown($event)"
                     :aria-label="'{{ __('messages.offices.carousel_go_to') }}'.replace(':slide', n)"
                     :aria-current="currentIndex === n - 1 ? 'step' : false"
-                    class="w-2.5 h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2"
-                    :class="currentIndex === n - 1
-                        ? 'bg-[#00346f] scale-125'
-                        : 'bg-[#E2E8F0] hover:bg-[#00346f]/40'">
+                    class="w-6 h-6 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
+                    <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full transition-all duration-300"
+                          :class="currentIndex === n - 1 ? 'bg-[#00346f] scale-125' : 'bg-[#E2E8F0] hover:bg-[#00346f]/40'"></span>
                     <span class="sr-only" x-text="'{{ __('messages.offices.carousel_go_to') }}'.replace(':slide', n)"></span>
                 </button>
             </template>

@@ -86,14 +86,14 @@ return [
     ],
     'team' => [
         'seo_title' => 'Team – AGC Assessors',
-        'seo_description' => 'Meet the AGC Assessors professional team.',
+        'seo_description' => 'Meet the AGC Assessors team, specialists in tax, labour, accounting and legal advice for businesses and freelancers in Catalonia.',
         'title' => 'Our team',
         'subtitle' => 'Experienced professionals at your service.',
         'empty' => 'Team profiles coming soon.',
     ],
     'contact' => [
         'seo_title' => 'Contact – AGC Assessors',
-        'seo_description' => 'Contact AGC Assessors. First consultation free of charge.',
+        'seo_description' => 'Contact AGC Assessors by phone, email or form. Tax, labour and accounting advice for businesses and freelancers. No-obligation first consultation.',
         'title' => 'Contact',
         'subtitle' => 'We\'re here to help. First consultation free of charge.',
         'name' => 'Full name',

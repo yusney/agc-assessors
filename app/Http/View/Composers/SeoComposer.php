@@ -311,7 +311,7 @@ final class SeoComposer
                 '@type' => 'SearchAction',
                 'target' => [
                     '@type' => 'EntryPoint',
-                    'urlTemplate' => rtrim(route('search'), '/').'?q={search_term_string}',
+                    'urlTemplate' => LocalizedUrl::to('/search').'?q={search_term_string}',
                 ],
                 'query-input' => 'required name=search_term_string',
             ],

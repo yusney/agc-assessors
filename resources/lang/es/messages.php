@@ -86,14 +86,14 @@ return [
     ],
     'team' => [
         'seo_title' => 'Equipo – AGC Assessors',
-        'seo_description' => 'Conoce el equipo de profesionales de AGC Assessors.',
+        'seo_description' => 'Conoce a los profesionales de AGC Assessors, especialistas en asesoría fiscal, laboral, contable y jurídica para empresas y autónomos en Cataluña.',
         'title' => 'Nuestro equipo',
         'subtitle' => 'Profesionales con años de experiencia a tu servicio.',
         'empty' => 'Próximamente presentaremos al equipo.',
     ],
     'contact' => [
         'seo_title' => 'Contacto – AGC Assessors',
-        'seo_description' => 'Contacta con AGC Assessors. Primera consulta sin compromiso.',
+        'seo_description' => 'Contacta con AGC Assessors por teléfono, correo o formulario. Asesoría fiscal, laboral y contable para empresas y autónomos. Primera consulta sin compromiso.',
         'title' => 'Contacto',
         'subtitle' => 'Estamos aquí para ayudarte. Primera consulta sin compromiso.',
         'name' => 'Nombre y apellidos',

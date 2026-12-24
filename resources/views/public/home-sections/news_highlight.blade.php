@@ -23,7 +23,7 @@
             <a href="{{ url('/actualitat/' . $article->slug()) }}" class="news-card group">
                 <div class="aspect-[4/3] bg-[#e7e8ef] relative overflow-hidden">
                     @if($article->coverUrl())
-                        <img src="{{ $article->coverUrl() }}"
+                        <img src="{{ $article->coverUrl() }}" loading="lazy"
                              alt="{{ $article->title()->get(app()->getLocale()) }}"
                              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
                     @else

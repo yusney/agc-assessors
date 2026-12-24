@@ -21,7 +21,7 @@
         <ul class="space-y-7">
             <li class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-[#f3f3fa] flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">location_on</span>
+                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">&#xe0c8;</span>
                 </div>
                 <div>
                     <p class="text-[14px] text-[#64748B] font-medium uppercase tracking-wider mb-1">{{ __('messages.contact.address_label') }}</p>
@@ -30,7 +30,7 @@
             </li>
             <li class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-[#f3f3fa] flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">phone</span>
+                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">&#xe0b0;</span>
                 </div>
                 <div>
                     <p class="text-[14px] text-[#64748B] font-medium uppercase tracking-wider mb-1">{{ __('messages.contact.phone_label') }}</p>
@@ -42,7 +42,7 @@
             </li>
             <li class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-[#f3f3fa] flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">mail</span>
+                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">&#xe0be;</span>
                 </div>
                 <div>
                     <p class="text-[14px] text-[#64748B] font-medium uppercase tracking-wider mb-1">{{ __('messages.contact.email_label') }}</p>
@@ -54,7 +54,7 @@
             </li>
             <li class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-[#f3f3fa] flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">schedule</span>
+                    <span class="material-symbols-outlined text-[#00346f] text-[24px]">&#xe192;</span>
                 </div>
                 <div>
                     <p class="text-[14px] text-[#64748B] font-medium uppercase tracking-wider mb-1">{{ __('messages.contact.hours_label') }}</p>
@@ -68,14 +68,14 @@
     <div class="lg:col-span-7">
         @if(session('success'))
         <div class="mb-8 p-6 rounded-2xl bg-green-50 border border-green-200 flex items-center gap-4">
-            <span class="material-symbols-outlined text-green-600 text-[28px]">check_circle</span>
+            <span class="material-symbols-outlined text-green-600 text-[28px]">&#xe86c;</span>
             <p class="text-green-800 font-medium">{{ __('messages.contact.success') }}</p>
         </div>
         @endif
 
         @if(session('error'))
         <div class="mb-8 p-6 rounded-2xl bg-red-50 border border-red-200 flex items-center gap-4">
-            <span class="material-symbols-outlined text-red-600 text-[28px]">error</span>
+            <span class="material-symbols-outlined text-red-600 text-[28px]">&#xe000;</span>
             <p class="text-red-800 font-medium">{{ session('error') }}</p>
         </div>
         @endif
@@ -163,7 +163,7 @@
                         :disabled="!accepted"
                         :class="!accepted ? 'opacity-50 cursor-not-allowed' : ''">
                     {{ __('messages.contact.submit') }}
-                    <span class="material-symbols-outlined text-[20px]">send</span>
+                    <span class="material-symbols-outlined text-[20px]">&#xe163;</span>
                 </button>
             </div>
         </form>

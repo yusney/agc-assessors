@@ -121,7 +121,7 @@
                             ? 'bg-[#00346f] border-[#00346f] text-white'
                             : 'bg-white border-[#E2E8F0] text-[#5c5f61] hover:text-[#00346f] hover:border-[#00346f]'">
                     <span class="material-symbols-outlined text-[18px]"
-                          x-text="copied ? 'check' : 'link'"></span>
+                          x-text="copied ? '\u{e5ca}' : '\u{e157}'"></span>
                 </button>
             </div>
         </aside>
@@ -175,7 +175,7 @@
                         :title="copied ? '{{ __('messages.news.link_copied') }}' : '{{ __('messages.news.copy_link') }}'"
                         class="w-10 h-10 rounded-full border flex items-center justify-center shadow-sm transition-colors"
                         :class="copied ? 'bg-[#00346f] border-[#00346f] text-white' : 'bg-white border-[#E2E8F0] text-[#5c5f61] hover:text-[#00346f] hover:border-[#00346f]'">
-                    <span class="material-symbols-outlined text-[18px]" x-text="copied ? 'check' : 'link'"></span>
+                    <span class="material-symbols-outlined text-[18px]" x-text="copied ? '\u{e5ca}' : '\u{e157}'"></span>
                 </button>
             </div>
         </div>
@@ -201,7 +201,7 @@
                          x-transition:leave-start="opacity-100 translate-y-0"
                          x-transition:leave-end="opacity-0 -translate-y-4"
                          class="mb-6 p-5 rounded-2xl bg-green-50 border border-green-200 flex items-start gap-4 shadow-sm text-left">
-                        <span class="material-symbols-outlined text-green-600 text-[28px] flex-shrink-0">check_circle</span>
+                        <span class="material-symbols-outlined text-green-600 text-[28px] flex-shrink-0">&#xe86c;</span>
                         <div>
                             <p class="text-green-900 font-semibold text-[16px] leading-tight mb-1">{{ __('messages.home.newsletter_success') }}</p>
                             <p class="text-green-700 text-[14px]">{{ __('messages.home.newsletter_legal') }}</p>
@@ -223,7 +223,7 @@
                                     :disabled="!accepted || isSubmitting"
                                     :class="(!accepted || isSubmitting) ? 'opacity-50 cursor-not-allowed' : ''">
                                 <span x-show="!isSubmitting">{{ __('messages.home.newsletter_cta') }}</span>
-                                <span x-show="isSubmitting" class="material-symbols-outlined animate-spin">progress_activity</span>
+                                <span x-show="isSubmitting" class="material-symbols-outlined animate-spin">&#xe9d0;</span>
                             </button>
                         </div>
                         <div class="flex items-start gap-3">

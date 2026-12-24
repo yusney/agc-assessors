@@ -54,7 +54,7 @@
                 <span class="material-symbols-outlined text-[#1E293B] group-hover:text-[#00346f]
                              transition-colors text-[32px]"
                       style="font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 32">
-                    {{ $icon }}
+                    {{ App\Support\MaterialIcon::glyph($icon) }}
                 </span>
             </div>
             @endif

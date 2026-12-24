@@ -113,7 +113,7 @@
          style="min-height: 320px;"></div>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function () { whenMapVisible('office-map-show', function (L) {
         var offices = @json($officeGeoJson);
         var map = L.map('office-map-show', { scrollWheelZoom: false, zoomControl: true });
 
@@ -133,7 +133,7 @@
                 '</div>'
             ).openPopup();
         }
-    });
+    }); });
     </script>
 </section>
 @endif
@@ -155,7 +155,7 @@
                 <meta itemprop="addressCountry" content="ES">
 
                 <div class="flex items-start gap-3">
-                    <span class="material-symbols-outlined text-[20px] text-[#00B4D8] mt-0.5 flex-shrink-0" aria-hidden="true">location_on</span>
+                    <span class="material-symbols-outlined text-[20px] text-[#00B4D8] mt-0.5 flex-shrink-0" aria-hidden="true">&#xe0c8;</span>
                     <span class="text-[14px] text-[#424751] leading-snug" itemprop="streetAddress">
                         {{ $address }}
                     </span>
@@ -163,7 +163,7 @@
 
                 @if($office->phone())
                 <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-[20px] text-[#64748B] flex-shrink-0" aria-hidden="true">call</span>
+                    <span class="material-symbols-outlined text-[20px] text-[#64748B] flex-shrink-0" aria-hidden="true">&#xe0b0;</span>
                     <a href="tel:{{ $office->phone() }}"
                        itemprop="telephone"
                        class="text-[14px] text-[#424751] hover:text-[#00346f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] rounded transition-colors">
@@ -174,7 +174,7 @@
 
                 @if($office->email())
                 <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-[20px] text-[#64748B] flex-shrink-0" aria-hidden="true">mail</span>
+                    <span class="material-symbols-outlined text-[20px] text-[#64748B] flex-shrink-0" aria-hidden="true">&#xe0be;</span>
                     <a href="mailto:{{ $office->email() }}"
                        itemprop="email"
                        class="text-[14px] text-[#424751] hover:text-[#00346f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] rounded transition-colors break-all">
@@ -201,7 +201,7 @@
                    target="_blank" rel="noopener noreferrer"
                    itemprop="hasMap"
                    class="inline-flex items-center justify-center gap-2 w-full px-4 py-3 bg-[#00346f] text-white text-[14px] font-semibold rounded-full hover:bg-[#004a99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] focus-visible:ring-offset-2 transition-colors">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">&#xe52e;</span>
                     {{ __('messages.offices.directions') }}
                 </a>
             </div>
@@ -260,22 +260,22 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <a href="{{ $localized('/serveis') }}"
                        class="flex items-center gap-3 p-3 rounded-xl border border-[#E2E8F0] hover:border-[#00346f] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] transition-colors">
-                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">business_center</span>
+                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">&#xeb3f;</span>
                         <span class="text-[14px] font-semibold text-[#1E293B]">{{ __('messages.nav.services') }}</span>
                     </a>
                     <a href="{{ $localized('/equip') }}"
                        class="flex items-center gap-3 p-3 rounded-xl border border-[#E2E8F0] hover:border-[#00346f] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] transition-colors">
-                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">groups</span>
+                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">&#xf233;</span>
                         <span class="text-[14px] font-semibold text-[#1E293B]">{{ __('messages.nav.team') }}</span>
                     </a>
                     <a href="{{ $localized('/actualitat') }}"
                        class="flex items-center gap-3 p-3 rounded-xl border border-[#E2E8F0] hover:border-[#00346f] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] transition-colors">
-                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">article</span>
+                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">&#xef42;</span>
                         <span class="text-[14px] font-semibold text-[#1E293B]">{{ __('messages.nav.news') }}</span>
                     </a>
                     <a href="{{ $localized('/contacte') }}"
                        class="flex items-center gap-3 p-3 rounded-xl border border-[#E2E8F0] hover:border-[#00346f] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] transition-colors">
-                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">mail</span>
+                        <span class="material-symbols-outlined text-[24px] text-[#00B4D8]" aria-hidden="true">&#xe0be;</span>
                         <span class="text-[14px] font-semibold text-[#1E293B]">{{ __('messages.nav.contact') }}</span>
                     </a>
                 </div>
@@ -283,7 +283,7 @@
                 <div class="mt-5 pt-5 border-t border-[#E2E8F0]">
                     <a href="{{ $localized('/oficines') }}"
                        class="inline-flex items-center gap-2 text-[14px] font-semibold text-[#00346f] border-b-2 border-[#00346f]/30 hover:border-[#00346f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00346f] rounded pb-0.5 transition-colors">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">&#xe5c4;</span>
                         {{ __('messages.offices.back_to_all') }}
                     </a>
                 </div>

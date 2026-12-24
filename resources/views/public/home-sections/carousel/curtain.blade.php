@@ -13,10 +13,10 @@
             <div class="hc-controls">
                 <span class="hc-count" x-text="`${active + 1} / ${count}`">1 / {{ $slides->count() }}</span>
                 <button type="button" x-on:click="go(active - 1)" aria-label="{{ __('messages.home.carousel_previous') }}" class="hc-button">
-                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">&#xe408;</span>
                 </button>
                 <button type="button" x-on:click="go(active + 1)" aria-label="{{ __('messages.home.carousel_next') }}" class="hc-button">
-                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">&#xe409;</span>
                 </button>
                 @include('public.home-sections.carousel.toggle')
             </div>

@@ -66,7 +66,7 @@ mark {
         @if($results->isEmpty())
             {{-- No results --}}
             <div class="text-center py-20">
-                <span class="material-symbols-outlined text-[64px] text-[#CBD5E1]">search_off</span>
+                <span class="material-symbols-outlined text-[64px] text-[#CBD5E1]">&#xea76;</span>
                 <p class="mt-4 text-[20px] font-semibold text-[#1E293B]">
                     {{ __('messages.search.no_results') }}
                 </p>

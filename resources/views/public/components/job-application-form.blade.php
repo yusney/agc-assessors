@@ -6,7 +6,7 @@
     $privacyText    = $settings['form_privacy_text'][$locale] ?? __('messages.careers.form_labels.privacy', ['url' => '#']);
 
     $privacyPage = \AGC\Infrastructure\Persistence\Eloquent\Models\PageModel::where('slug', 'politica-privacitat')->first();
-    $privacyPolicyUrl = $privacyPage ? route('pages.show', ['slug' => $privacyPage->slug]) : '#';
+    $privacyPolicyUrl = $privacyPage ? \App\Support\LocalizedUrl::to('/pages/' . $privacyPage->slug) : '#';
 
     // Sanitize: allow only <a> tags, reconstruct each with safe href and escaped content
     $privacyText = strip_tags($privacyText, '<a>');
@@ -31,7 +31,7 @@
 @if(session('success'))
 <div class="mb-8 p-6 bg-green-50 border border-green-200 rounded-2xl flex items-start gap-4"
      x-data x-init="$el.scrollIntoView({behavior:'smooth', block:'center'})">
-    <span class="material-symbols-outlined text-green-600 text-[24px] mt-0.5">check_circle</span>
+    <span class="material-symbols-outlined text-green-600 text-[24px] mt-0.5">&#xe86c;</span>
     <p class="text-green-800 font-medium">{{ session('success') }}</p>
 </div>
 @endif
@@ -39,7 +39,7 @@
 @if(session('warning'))
 <div class="mb-8 p-6 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-4"
      x-data x-init="$el.scrollIntoView({behavior:'smooth', block:'center'})">
-    <span class="material-symbols-outlined text-amber-600 text-[24px] mt-0.5">warning</span>
+    <span class="material-symbols-outlined text-amber-600 text-[24px] mt-0.5">&#xe002;</span>
     <p class="text-amber-800 font-medium">{{ session('warning') }}</p>
 </div>
 @endif
@@ -47,7 +47,7 @@
 @if(session('error'))
 <div class="mb-8 p-6 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-4" role="alert"
      x-data x-init="$el.scrollIntoView({behavior:'smooth', block:'center'})">
-    <span class="material-symbols-outlined text-red-600 text-[24px] mt-0.5">error</span>
+    <span class="material-symbols-outlined text-red-600 text-[24px] mt-0.5">&#xe000;</span>
     <p class="text-red-800 font-medium">{{ session('error') }}</p>
 </div>
 @endif

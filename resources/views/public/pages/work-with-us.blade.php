@@ -47,7 +47,7 @@
                          class="w-full rounded-3xl shadow-xl object-cover aspect-[4/3]">
                 @else
                     <div class="w-full rounded-3xl bg-gradient-to-br from-[#00346f]/10 to-[#00B4D8]/20 aspect-[4/3] flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[80px] text-[#00346f]/30">work_outline</span>
+                        <span class="material-symbols-outlined text-[80px] text-[#00346f]/30">&#xe8f9;</span>
                     </div>
                 @endif
             </div>
@@ -68,7 +68,7 @@
                 <div class="bg-white rounded-2xl p-8 shadow-sm border border-[#E2E8F0] hover:shadow-md transition-shadow duration-200">
                     @if(!empty($benefit['icon']))
                         <div class="w-14 h-14 bg-[#00346f]/10 rounded-xl flex items-center justify-center mb-6">
-                            <span class="material-symbols-outlined text-[28px] text-[#00346f]">{{ $benefit['icon'] }}</span>
+                            <span class="material-symbols-outlined text-[28px] text-[#00346f]">{{ App\Support\MaterialIcon::glyph($benefit['icon']) }}</span>
                         </div>
                     @endif
                     <h3 class="font-headline text-[20px] font-semibold text-[#1E293B] mb-3">
@@ -103,7 +103,7 @@
         <a href="#application-form"
            class="inline-flex items-center gap-2 bg-white text-[#00346f] font-semibold px-8 py-4 rounded-xl hover:bg-[#f0f6ff] transition-colors duration-200">
             {{ $settings['footer_cta_button_text'][$locale] ?? __('messages.careers.footer_cta_button') }}
-            <span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+            <span class="material-symbols-outlined text-[20px]">&#xe5db;</span>
         </a>
     </div>
 </section>

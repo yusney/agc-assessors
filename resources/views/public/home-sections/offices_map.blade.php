@@ -118,331 +118,82 @@
     </script>
     @endif
 
-    {{-- Alpine.js carousel component --}}
-    @php
-        $carouselOffices = array_slice($offices, 0, (int) $section->setting('limit', 6));
-        $itemCount = count($carouselOffices);
-    @endphp
+    {{-- Office cards: native horizontal scroll, the buttons move one full view --}}
+    @php $carouselOffices = array_slice($offices, 0, (int) $section->setting('limit', 6)); @endphp
 
-    <div x-data="officesCarousel" class="relative w-full" x-init="$el.style.setProperty('--items', itemsPerView)">
-
-        {{-- Prev arrow --}}
-        <button
-            type="button"
-            x-on:click="prev()"
-            x-on:keydown="onKeydown($event)"
-            aria-label="{{ __('messages.offices.carousel_prev') }}"
-            class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 flex items-center justify-center
-                   bg-white border border-[#E2E8F0] rounded-full shadow-sm
-                   hover:border-[#00346f] hover:shadow-md transition-all duration-300
-                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
-            <span class="material-symbols-outlined text-[20px] text-[#424751]">&#xe408;</span>
-        </button>
-
-        {{-- Carousel track --}}
-        <div
-            class="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-8 mx-10"
-            :class="{ 'select-none': isDragging }"
-            x-on:scroll.passive="snap()"
-            x-on:pointerdown="onPointerDown($event)"
-            x-on:pointermove="onPointerMove($event)"
-            x-on:pointerup="onPointerUp($event)"
-            x-on:pointerleave="isDragging && onPointerUp($event)"
-            x-on:click="onClick($event)"
-            role="group"
-            data-carousel-track
-            aria-label="{{ __('messages.offices.carousel_label') }}">
-
-            {{-- Slides: each slide width = (100% - gaps*(items-1)) / items, so N cards fit side-by-side --}}
+    <div x-data="officesCarousel({{ count($carouselOffices) }})" role="group" aria-label="{{ __('messages.offices.carousel_label') }}">
+        <ul x-ref="track" x-on:scroll.passive="update()" data-offices-track
+            class="relative flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory hide-scrollbar">
             @foreach($carouselOffices as $office)
-            <div
-                class="flex-shrink-0 snap-start"
-                :style="`flex: 0 0 calc((100% - (var(--items) - 1) * 2rem) / var(--items));`"
-                role="group"
-                :aria-label="`{{ $office->name()->get(app()->getLocale()) }} (${firstVisibleIndex + 1} de ${itemCount})`"
-                :inert="!isVisible({{ $loop->index }})">
+            <li class="snap-start shrink-0 basis-[88%] md:basis-[calc((100%-24px)/2)] lg:basis-[calc((100%-48px)/3)] flex flex-col
+                       bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#00346f] transition-colors duration-300 p-6">
+                <h3 class="font-headline text-[20px] font-semibold text-[#00346f] mb-4">
+                    {{ $office->name()->get(app()->getLocale()) }}
+                </h3>
 
-                {{-- Single card (carousel shows N cards per slide via flex layout) --}}
-                <div class="h-full bg-white rounded-xl shadow-sm border border-[#E2E8F0] border-l-4 border-l-[#00346f] hover:shadow-md transition-shadow duration-300 p-6 flex flex-col">
-
-                    {{-- Name --}}
-                    <h3 class="font-headline text-[18px] font-semibold text-[#1E293B] mb-3">
-                        {{ $office->name()->get(app()->getLocale()) }}
-                    </h3>
-
-                    {{-- Address + city --}}
-                    <div class="flex items-start gap-2 mb-2">
-                        <span class="material-symbols-outlined text-[#00B4D8] text-[18px] flex-shrink-0 mt-0.5">&#xe0c8;</span>
-                        <span class="text-[14px] text-[#64748B] leading-snug">
-                            {{ $office->address()->get(app()->getLocale()) }},
-                            {{ $office->city()->get(app()->getLocale()) }}
-                        </span>
-                    </div>
-
-                    {{-- Phone (optional) --}}
+                <div class="flex flex-col gap-2 mb-6 text-[15px] text-[#475569] leading-snug">
+                    <p class="flex items-start gap-2.5">
+                        <span class="material-symbols-outlined text-[#00346f] text-[20px] shrink-0" aria-hidden="true">&#xe0c8;</span>
+                        <span>{{ $office->address()->get(app()->getLocale()) }}, {{ $office->city()->get(app()->getLocale()) }}</span>
+                    </p>
                     @if($office->phone())
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="material-symbols-outlined text-[#64748B] text-[18px] flex-shrink-0">&#xe0b0;</span>
-                            <a href="tel:{{ $office->phone() }}"
-                               class="text-[14px] text-[#424751] hover:text-[#00346f] transition-colors">
-                                {{ $office->phone() }}
-                            </a>
-                        </div>
-                    @endif
-
-                    {{-- Email (optional) --}}
-                    @if($office->email())
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="material-symbols-outlined text-[#64748B] text-[18px] flex-shrink-0">&#xe0be;</span>
-                            <a href="mailto:{{ $office->email() }}"
-                               class="text-[14px] text-[#424751] hover:text-[#00346f] transition-colors">
-                                {{ $office->email() }}
-                            </a>
-                        </div>
-                    @endif
-
-                    {{-- CTAs: Ver oficina (primary) + Cómo llegar (secondary) --}}
-                    <div class="mt-auto pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
-                        @php
-                            $cardLocale = $activeLocale ?? (string) config('app.locale');
-                            $cardDefault = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getDefaultLocale();
-                            $cardHref = $cardLocale === $cardDefault && config('laravellocalization.hideDefaultLocaleInURL')
-                                ? '/oficines/' . $office->publicSlug($cardLocale)
-                                : '/' . $cardLocale . '/oficines/' . $office->publicSlug($cardLocale);
-                        @endphp
-                        <a href="{{ $cardHref }}"
-                           class="inline-flex items-center justify-between gap-1 text-[14px] text-[#00346f] font-semibold hover:text-[#00B4D8] transition-colors">
-                            {{ __('messages.offices.see_office') }}
-                            <span class="material-symbols-outlined text-[18px]">&#xe5c8;</span>
+                        <a href="tel:{{ preg_replace('/[^+\d]/', '', $office->phone()) }}" class="flex items-center gap-2.5 py-0.5 hover:text-[#00346f] transition-colors">
+                            <span class="material-symbols-outlined text-[#00346f] text-[20px] shrink-0" aria-hidden="true">&#xe0b0;</span>
+                            {{ $office->phone() }}
                         </a>
-                        @if($office->lat() !== null && $office->lng() !== null)
-                            <a href="https://www.google.com/maps/dir/?api=1&destination={{ $office->lat() }},{{ $office->lng() }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1 text-[12px] text-[#64748B] hover:text-[#00346f] transition-colors">
-                                {{ __('messages.offices.directions') }}
-                                <span class="material-symbols-outlined text-[14px]">&#xf8ce;</span>
-                            </a>
-                        @endif
-                    </div>
-
+                    @endif
+                    @if($office->email())
+                        <a href="mailto:{{ $office->email() }}" class="flex items-center gap-2.5 py-0.5 min-w-0 hover:text-[#00346f] transition-colors">
+                            <span class="material-symbols-outlined text-[#00346f] text-[20px] shrink-0" aria-hidden="true">&#xe0be;</span>
+                            <span class="min-w-0 break-words">{{ $office->email() }}</span>
+                        </a>
+                    @endif
                 </div>
-            </div>
+
+                <div class="mt-auto flex flex-wrap gap-2.5">
+                @php
+                    $cardLocale = $activeLocale ?? (string) config('app.locale');
+                    $cardDefault = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getDefaultLocale();
+                    $cardHref = $cardLocale === $cardDefault && config('laravellocalization.hideDefaultLocaleInURL')
+                        ? '/oficines/' . $office->publicSlug($cardLocale)
+                        : '/' . $cardLocale . '/oficines/' . $office->publicSlug($cardLocale);
+                @endphp
+                    <a href="{{ $cardHref }}"
+                       class="grow inline-flex items-center justify-center min-h-11 px-4 rounded-full bg-[#00346f] text-white text-[15px] font-semibold whitespace-nowrap hover:bg-[#00264f] transition-colors">
+                        {{ __('messages.offices.see_office') }}
+                        <span class="sr-only">{{ $office->name()->get(app()->getLocale()) }}</span>
+                    </a>
+                    @if($office->lat() !== null && $office->lng() !== null)
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $office->lat() }},{{ $office->lng() }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="grow inline-flex items-center justify-center gap-1 min-h-11 px-4 rounded-full border border-[#CBD5E1] text-[#00346f] text-[15px] font-semibold whitespace-nowrap hover:border-[#00346f] transition-colors">
+                            {{ __('messages.offices.directions') }}
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">&#xf8ce;</span>
+                        </a>
+                    @endif
+                </div>
+            </li>
             @endforeach
+        </ul>
 
-        </div>
-
-        {{-- Next arrow --}}
-        <button
-            type="button"
-            x-on:click="next()"
-            x-on:keydown="onKeydown($event)"
-            aria-label="{{ __('messages.offices.carousel_next') }}"
-            class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 flex items-center justify-center
-                   bg-white border border-[#E2E8F0] rounded-full shadow-sm
-                   hover:border-[#00346f] hover:shadow-md transition-all duration-300
-                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
-            <span class="material-symbols-outlined text-[20px] text-[#424751]">&#xe409;</span>
-        </button>
-
-        {{-- Dot indicators --}}
-        <div
-            class="flex justify-center mt-6"
-            aria-live="polite"
-            x-show="totalPages > 1">
-            <template x-for="n in totalPages" :key="n">
-                <button
-                    type="button"
-                    x-on:click="goTo(n - 1)"
-                    x-on:keydown="onKeydown($event)"
-                    :aria-label="'{{ __('messages.offices.carousel_go_to') }}'.replace(':slide', n)"
-                    :aria-current="currentIndex === n - 1 ? 'step' : false"
-                    class="w-6 h-6 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
-                    <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full transition-all duration-300"
-                          :class="currentIndex === n - 1 ? 'bg-[#00346f] scale-125' : 'bg-[#E2E8F0] hover:bg-[#00346f]/40'"></span>
-                    <span class="sr-only" x-text="'{{ __('messages.offices.carousel_go_to') }}'.replace(':slide', n)"></span>
+        <div x-show="!(atStart && atEnd)" style="display: none" class="flex items-center justify-center gap-5 mt-8">
+            @foreach([['prev', -1, 'atStart', '&#xe408;'], ['next', 1, 'atEnd', '&#xe409;']] as [$name, $direction, $limit, $icon])
+                @if($name === 'next')
+                    <span class="min-w-[72px] text-center text-[15px] font-medium text-[#475569] tabular-nums" aria-live="polite" x-text="position"></span>
+                @endif
+                <button type="button" data-offices-nav="{{ $name }}"
+                        x-on:click="move({{ $direction }})"
+                        :disabled="{{ $limit }}"
+                        aria-label="{{ __('messages.offices.carousel_'.$name) }}"
+                        class="w-12 h-12 flex items-center justify-center rounded-full bg-[#00346f] text-white hover:bg-[#00264f] transition-colors
+                               disabled:bg-[#E2E8F0] disabled:text-[#94A3B8] disabled:cursor-default
+                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8] focus-visible:ring-offset-2">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">{!! $icon !!}</span>
                 </button>
-            </template>
+            @endforeach
         </div>
-
     </div>
-
-    {{-- Alpine.js component registration (local to Blade, no separate .js file) --}}
-    <script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('officesCarousel', () => ({
-            currentIndex: 0,
-            itemsPerView: 3,
-            isDragging: false,
-            startX: 0,
-            currentX: 0,
-            dragDelta: 0,
-            DRAG_THRESHOLD: 50,
-            itemCount: {{ $itemCount }},
-            _track: null,
-            _slideStep: 0,
-
-            get totalPages() {
-                return Math.ceil(this.itemCount / this.itemsPerView);
-            },
-
-            // Index of the first visible slide in the current page. Used to
-            // mark off-screen slides as `inert` for accessibility.
-            get firstVisibleIndex() {
-                return this.currentIndex * this.itemsPerView;
-            },
-
-            // Returns true if the given slide index is currently visible in the
-            // carousel viewport. Called from the template as `isVisible(i)`.
-            isVisible(i) {
-                const first = this.firstVisibleIndex;
-                return i >= first && i < first + this.itemsPerView;
-            },
-
-            init() {
-                // Cache the track element and compute initial slide step
-                this._track = this.$el.querySelector('[data-carousel-track]');
-                this._recomputeSlideStep();
-
-                // Set initial itemsPerView from current window width
-                this.updateItemsPerView();
-
-                // Register debounced resize listener
-                window.addEventListener('resize', this._debounce(() => {
-                    this.updateItemsPerView();
-                    this._recomputeSlideStep();
-                    // Clamp currentIndex to valid range after resize
-                    if (this.currentIndex >= this.totalPages) {
-                        this.currentIndex = Math.max(0, this.totalPages - 1);
-                    }
-                    this.$nextTick(() => this._syncScroll());
-                }, 100));
-
-                // Sync scroll position on mount
-                this.$nextTick(() => this._syncScroll());
-            },
-
-            _recomputeSlideStep() {
-                if (!this._track) return;
-                const slide = this._track.firstElementChild;
-                if (!slide) return;
-                this._slideStep = slide.offsetWidth + 32; // gap-8 = 32px
-            },
-
-            updateItemsPerView() {
-                const w = window.innerWidth;
-                this.itemsPerView = w >= 1024 ? 3 : w >= 768 ? 2 : 1;
-                // Keep the CSS variable on the carousel root in sync with the JS state
-                if (this.$el) {
-                    this.$el.style.setProperty('--items', String(this.itemsPerView));
-                }
-            },
-
-            onPointerDown(e) {
-                this._clickSuppressed = false;
-                // Activate drag for both touch and mouse pointers so desktop users
-                // can also swipe the carousel with click-and-drag, not just touch.
-                this.isDragging = true;
-                this.startX = e.clientX;
-                this.currentX = e.clientX;
-                this.dragDelta = 0;
-            },
-
-            onPointerMove(e) {
-                if (!this.isDragging) return;
-                this.currentX = e.clientX;
-                this.dragDelta = this.currentX - this.startX;
-            },
-
-            onPointerUp(e) {
-                if (this.isDragging) {
-                    if (Math.abs(this.dragDelta) > this.DRAG_THRESHOLD) {
-                        // Drag suppressed click — navigate by direction
-                        if (this.dragDelta < 0) {
-                            this.next();
-                        } else {
-                            this.prev();
-                        }
-                    }
-                    this._clickSuppressed = Math.abs(this.dragDelta) > this.DRAG_THRESHOLD;
-                    this.isDragging = false;
-                    this.dragDelta = 0;
-                }
-            },
-
-            onClick(e) {
-                // Suppress click if drag was detected (delta > threshold)
-                // The drag threshold check prevents suppressing intentional taps
-                // We store drag suppression in a flag set during pointerup
-                if (this._clickSuppressed) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this._clickSuppressed = false;
-                }
-            },
-
-            next() {
-                this.currentIndex = this.currentIndex < this.totalPages - 1 ? this.currentIndex + 1 : 0;
-                this.$nextTick(() => this._syncScroll());
-            },
-
-            prev() {
-                this.currentIndex = this.currentIndex > 0 ? this.currentIndex - 1 : this.totalPages - 1;
-                this.$nextTick(() => this._syncScroll());
-            },
-
-            goTo(n) {
-                this.currentIndex = n;
-                this.$nextTick(() => this._syncScroll());
-            },
-
-            snap() {
-                if (!this._track) return;
-                if (this._slideStep === 0) return;
-                if (this._programmaticScroll) return;
-                const rawIndex = Math.round(this._track.scrollLeft / this._slideStep);
-                this.currentIndex = Math.max(0, Math.min(rawIndex, this.totalPages - 1));
-            },
-
-            onKeydown(e) {
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                    this.next();
-                    e.preventDefault();
-                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                    this.prev();
-                    e.preventDefault();
-                }
-            },
-
-            _syncScroll() {
-                if (!this._track) {
-                    this._track = this.$el.querySelector('[data-carousel-track]');
-                }
-                if (!this._track || this._slideStep === 0) return;
-                this._programmaticScroll = true;
-                const target = this.currentIndex * this._slideStep;
-                // Programmatic smooth scroll. The track intentionally has no
-                // `scroll-behavior: smooth` CSS so the `behavior: 'smooth'`
-                // option here is respected by the browser.
-                this._track.scrollTo({ left: target, behavior: 'smooth' });
-                // Release the flag after the smooth scroll has had time to
-                // settle, but cap the wait to avoid permanent locks.
-                setTimeout(() => {
-                    this._programmaticScroll = false;
-                }, 800);
-            },
-
-            _debounce(fn, delay) {
-                let timer;
-                const self = this;
-                return function(...args) {
-                    clearTimeout(timer);
-                    timer = setTimeout(() => fn.apply(self, args), delay);
-                };
-            }
-        }));
-    });
-    </script>
 
     {{-- Mobile CTA --}}
     @if($section->localized('cta_label') && $section->cta_url)

@@ -157,7 +157,6 @@ return [
         'empty' => 'Próximamente publicaremos nuestras oficinas.',
         'carousel_prev' => 'Anterior',
         'carousel_next' => 'Siguiente',
-        'carousel_go_to' => 'Ir a la diapositiva :slide',
         'carousel_drag_hint' => 'Desliza para navegar',
         'carousel_label' => 'Carrusel de oficinas',
     ],

@@ -157,7 +157,6 @@ return [
         'empty' => 'Our offices will be published soon.',
         'carousel_prev' => 'Previous',
         'carousel_next' => 'Next',
-        'carousel_go_to' => 'Go to slide :slide',
         'carousel_drag_hint' => 'Drag to navigate',
         'carousel_label' => 'Offices carousel',
     ],

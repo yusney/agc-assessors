@@ -156,7 +156,6 @@ return [
         'empty' => 'Pròximament publicarem les nostres oficines.',
         'carousel_prev' => 'Anterior',
         'carousel_next' => 'Següent',
-        'carousel_go_to' => 'Anar a la diapositiva :slide',
         'carousel_drag_hint' => 'Arrossega per navegar',
         'carousel_label' => 'Carrusel d\'oficines',
     ],

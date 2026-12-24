@@ -117,7 +117,7 @@
                 ?? $office->openingHours()?->get('ca')
                 ?? '';
         @endphp
-        <article id="office-{{ $office->id() }}" itemscope itemtype="https://schema.org/LocalBusiness" class="group bg-white rounded-[1.5rem] border border-[#E2E8F0] overflow-hidden hover:shadow-xl transition-all duration-500 hover:-translate-y-1">
+        <article id="office-{{ $office->id() }}" itemscope itemtype="https://schema.org/LocalBusiness" class="group flex flex-col bg-white rounded-[1.5rem] border border-[#E2E8F0] overflow-hidden hover:shadow-xl transition-all duration-500 hover:-translate-y-1">
             <meta itemprop="@id" content="{{ $officePath('#office-'.$office->id()) }}">
             <meta itemprop="name" content="{{ $office->name()->get($locale) }} - {{ $office->city()->get($locale) }}">
 
@@ -147,7 +147,7 @@
             </div>
 
             {{-- Content --}}
-            <div class="p-6">
+            <div class="p-6 grow flex flex-col">
                 {{-- H2 = one per office — required for SEO local differentiation --}}
                 <h2 class="font-headline text-[22px] font-semibold text-[#1E293B] mb-3 leading-tight">
                     <a href="{{ $officePath($office->publicSlug($locale)) }}"
@@ -195,9 +195,7 @@
                     @if($hours !== '')
                     <div class="flex items-start gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-[#64748B] mt-0.5 flex-shrink-0" aria-hidden="true">&#xe192;</span>
-                        <span class="text-[14px] text-[#64748B] leading-snug whitespace-pre-line">
-                            {{ $hours }}
-                        </span>
+                        <span class="text-[14px] text-[#64748B] leading-snug whitespace-pre-line">{{ trim($hours) }}</span>
                     </div>
                     @endif
                 </address>
@@ -210,19 +208,19 @@
                 @endif
 
                 {{-- CTA: Ver oficina + Cómo llegar --}}
-                <div class="flex flex-col gap-2">
+                <div class="mt-auto pt-2 flex flex-wrap gap-2.5">
                     <a href="{{ $officePath($office->publicSlug($locale)) }}"
-                       class="inline-flex items-center gap-2 text-[14px] font-semibold text-[#00346f] border-b-2 border-[#00346f]/30 hover:border-[#00346f] pb-0.5 transition-colors w-fit group/link">
+                       class="grow inline-flex items-center justify-center min-h-11 px-4 rounded-full bg-[#00346f] text-white text-[15px] font-semibold whitespace-nowrap hover:bg-[#00264f] transition-colors">
                         {{ __('messages.offices.see_office') }}
-                        <span class="material-symbols-outlined text-[16px] transition-transform group-hover/link:translate-x-0.5" aria-hidden="true">&#xe5c8;</span>
+                        <span class="sr-only">{{ $office->city()->get($locale) }}</span>
                     </a>
                     @if($office->lat() !== null && $office->lng() !== null)
                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ $office->lat() }},{{ $office->lng() }}"
                        target="_blank" rel="noopener noreferrer"
                        itemprop="hasMap"
-                       class="inline-flex items-center gap-2 text-[13px] text-[#64748B] hover:text-[#00346f] transition-colors w-fit group/link">
+                       class="grow inline-flex items-center justify-center gap-1 min-h-11 px-4 rounded-full border border-[#CBD5E1] text-[#00346f] text-[15px] font-semibold whitespace-nowrap hover:border-[#00346f] transition-colors">
                         {{ __('messages.offices.directions') }}
-                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">&#xf8ce;</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">&#xf8ce;</span>
                     </a>
                     @endif
                 </div>

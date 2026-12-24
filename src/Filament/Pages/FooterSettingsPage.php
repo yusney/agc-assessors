@@ -76,6 +76,7 @@ class FooterSettingsPage extends Page
                             ->label('Dirección'),
                         TextInput::make('copyright')
                             ->label('Texto copyright')
+                            ->helperText('El texto estándar muestra siempre el año actual y se traduce solo. Si escribes otro, se muestra tal cual.')
                             ->default('© '.date('Y').' AGC Assessors. Tots els drets reservats.'),
                     ]),
 

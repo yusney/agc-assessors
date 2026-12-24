@@ -374,6 +374,36 @@
     .hc-open { align-items: center; padding-block: 0; }
 }
 
+/* ── Light panels: white shade and dark text over the same layout ── */
+.hc-panels-light { background: #fff; }
+
+.hc-panels-light .hc-shade {
+    background: linear-gradient(to right, rgb(255 255 255 / 0.95) 0, rgb(255 255 255 / 0.9) 480px, rgb(255 255 255 / 0.12) 780px, rgb(255 255 255 / 0) 920px);
+}
+
+.hc-panels-light .hc-panel:not(.is-active) .hc-shade {
+    background: linear-gradient(to top, rgb(255 255 255 / 0.94) 0, rgb(255 255 255 / 0.85) 130px, rgb(255 255 255 / 0.2) 320px);
+}
+
+.hc-panels-light .hc-shade::after { background: #dbe7f5; opacity: 0.4; }
+.hc-panels-light .hc-text { width: min(500px, var(--hc-open) - 2 * clamp(24px, 4vw, 64px)); }
+.hc-panels-light .hc-title { color: #00346f; }
+.hc-panels-light .hc-body { color: #334155; }
+.hc-panels-light .hc-cta { background: #00346f; color: #fff; }
+.hc-panels-light .hc-cta:hover { background: #00234d; }
+.hc-panels-light .hc-open { color: #00346f; font-weight: 600; }
+.hc-panels-light .hc-button { background: #00346f; }
+.hc-panels-light .hc-button:hover { background: #00234d; }
+.hc-panels-light :is(a, button):focus-visible { outline-color: #00346f; }
+
+@media (max-width: 1023px) {
+    .hc-panels-light .hc-shade {
+        background: linear-gradient(to top, rgb(255 255 255 / 0.96) 0, rgb(255 255 255 / 0.92) 290px, rgb(255 255 255 / 0.1) 430px);
+    }
+
+    .hc-panels-light .hc-panel:not(.is-active) .hc-shade { background: rgb(255 255 255 / 0.8); }
+}
+
 @media (max-width: 767px) {
     .hc-panoramic .hc-container { padding-top: 310px; }
     .hc-panoramic .hc-image { bottom: auto; height: 360px; }

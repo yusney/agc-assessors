@@ -59,6 +59,17 @@ final class HomeSpeedAndLinksTest extends TestCase
         $this->assertMatchesRegularExpression('/id="cookie-banner".*<script>[^<]*cookie-banner[^<]*style\.display/s', $html);
     }
 
+    public function test_menus_stay_closed_until_the_javascript_starts(): void
+    {
+        $navbar = (string) file_get_contents(resource_path('views/public/components/navbar.blade.php'));
+        preg_match_all('/<(?:div|span)\b(?:[^>"]|"[^"]*")*\bx-show="(?!!)[^"]*"(?:[^>"]|"[^"]*")*>/', $navbar, $elements);
+
+        $this->assertGreaterThanOrEqual(8, count($elements[0]));
+        foreach ($elements[0] as $element) {
+            $this->assertMatchesRegularExpression('/\bx-cloak\b|display: none/', $element);
+        }
+    }
+
     public function test_map_is_only_prepared_when_visible(): void
     {
         EloquentOffice::create([

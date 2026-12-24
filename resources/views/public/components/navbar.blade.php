@@ -120,7 +120,7 @@
                                           :class="dropdownOpen ? 'rotate-180' : ''"
                                           style="transition: transform .2s">&#xe5cf;</span>
                                 </button>
-                                <div x-show="dropdownOpen"
+                                <div x-show="dropdownOpen" x-cloak
                                      x-transition:enter="transition ease-out duration-100"
                                      x-transition:enter-start="opacity-0 scale-95"
                                      x-transition:enter-end="opacity-100 scale-100"
@@ -170,9 +170,9 @@
                                                 class="flex items-center justify-between w-full px-4 py-2.5 text-[14px] text-[#1E293B] hover:text-[#00346f] hover:bg-[#f9f9ff] transition-colors">
                                             <span>{{ $item->getTranslation('label', app()->getLocale()) }}</span>
                                             <span class="material-symbols-outlined text-[16px]" x-show="!subOpen">&#xe5cc;</span>
-                                            <span class="material-symbols-outlined text-[16px]" x-show="subOpen">&#xe5cf;</span>
+                                            <span class="material-symbols-outlined text-[16px]" x-show="subOpen" x-cloak>&#xe5cf;</span>
                                         </button>
-                                        <div x-show="subOpen"
+                                        <div x-show="subOpen" x-cloak
                                              x-transition:enter="transition ease-out duration-100"
                                              x-transition:enter-start="opacity-0 -translate-y-1"
                                              x-transition:enter-end="opacity-100 translate-y-0"
@@ -226,7 +226,7 @@
                                     aria-label="{{ __('messages.nav.more_socials') }}">
                                 <span class="material-symbols-outlined text-[20px]">&#xe5d3;</span>
                             </button>
-                            <div x-show="moreOpen"
+                            <div x-show="moreOpen" x-cloak
                                  x-transition:enter="transition ease-out duration-100"
                                  x-transition:enter-start="opacity-0 scale-95"
                                  x-transition:enter-end="opacity-100 scale-100"
@@ -304,7 +304,7 @@
                           :class="langOpen ? 'rotate-180' : ''"
                           style="transition: transform .2s">&#xe5cf;</span>
                 </button>
-                <div x-show="langOpen"
+                <div x-show="langOpen" x-cloak
                      x-transition:enter="transition ease-out duration-100"
                      x-transition:enter-start="opacity-0 scale-95"
                      x-transition:enter-end="opacity-100 scale-100"
@@ -337,13 +337,13 @@
                     :aria-expanded="open"
                     aria-label="{{ __('messages.nav.menu') }}">
                 <span x-show="!open" class="material-symbols-outlined text-[28px]">&#xe5d2;</span>
-                <span x-show="open"  class="material-symbols-outlined text-[28px]">&#xe5cd;</span>
+                <span x-show="open" x-cloak  class="material-symbols-outlined text-[28px]">&#xe5cd;</span>
             </button>
         </div>
     </div>
 
     {{-- Mobile menu --}}
-    <div x-show="open"
+    <div x-show="open" x-cloak
          x-transition:enter="transition ease-out duration-150"
          x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:enter-end="opacity-100 translate-y-0"
@@ -362,7 +362,7 @@
                                       :class="mobDropdownOpen ? 'rotate-180' : ''"
                                       style="transition: transform .2s">&#xe5cf;</span>
                             </button>
-                            <div x-show="mobDropdownOpen"
+                            <div x-show="mobDropdownOpen" x-cloak
                                  x-transition:enter="transition ease-out duration-100"
                                  x-transition:enter-start="opacity-0 -translate-y-1"
                                  x-transition:enter-end="opacity-100 translate-y-0"

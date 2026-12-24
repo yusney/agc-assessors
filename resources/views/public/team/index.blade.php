@@ -31,9 +31,9 @@
                          alt="{{ $member->name() }}"
                          class="w-full h-full object-cover">
                 @else
-                    <div class="w-full h-full bg-gradient-to-br from-[#e7e8ef] to-[#c2c6d3]
-                                flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[#64748B] text-[48px]">&#xe7fd;</span>
+                    <div class="w-full h-full bg-[#00346f] text-white flex items-center justify-center font-headline font-semibold text-[40px] tracking-wide"
+                         aria-hidden="true">
+                        {{ collect(preg_split('/\s+/u', trim($member->name())))->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('') }}
                     </div>
                 @endif
             </div>

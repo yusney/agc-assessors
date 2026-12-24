@@ -18,7 +18,7 @@
         }
         return [$service->slug()->value() => [
             'name'        => $service->name()->get(app()->getLocale()),
-            'description' => strip_tags(Str::limit($service->description()->get(app()->getLocale()), 200)),
+            'description' => Str::limit(App\Support\TextSummary::of($service->description()->get(app()->getLocale())), 200),
             'icon'        => App\Support\MaterialIcon::glyph(data_get($item, 'icon') ?: 'star'),
             'coverUrl'    => $service->coverUrl() ?? '',
             'url'         => url(App\Support\LocalizedUrl::path('/serveis/' . $service->slug()->value())),
@@ -62,9 +62,11 @@
         @foreach($items as $item)
             @php $service = $serviceMap->get(data_get($item, 'service_slug')); @endphp
             @if($service)
-                <div
-                    class="group flex flex-col items-center text-center p-8 rounded-3xl hover:bg-[#f8fafc] transition-colors duration-500 cursor-pointer"
-                    @click="open('{{ $service->slug()->value() }}')"
+                {{-- A real link; a plain click opens the summary instead --}}
+                <a
+                    href="{{ $modalData[$service->slug()->value()]['url'] }}"
+                    class="group flex flex-col items-center text-center p-8 rounded-3xl hover:bg-[#f8fafc] transition-colors duration-500"
+                    @click="if (!$event.metaKey && !$event.ctrlKey && !$event.shiftKey) { $event.preventDefault(); open('{{ $service->slug()->value() }}'); }"
                 >
                     <div class="mb-6">
                         <span class="material-symbols-outlined text-[#0f172a] group-hover:text-[#00346f] transition-colors text-[40px]" style="font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 40">
@@ -75,9 +77,9 @@
                         {{ $service->name()->get(app()->getLocale()) }}
                     </h3>
                     <p class="text-[16px] text-[#64748B] font-light leading-relaxed line-clamp-3">
-                        {!! strip_tags($service->description()->get(app()->getLocale())) !!}
+                        {{ App\Support\TextSummary::of($service->description()->get(app()->getLocale())) }}
                     </p>
-                </div>
+                </a>
             @endif
         @endforeach
     </div>

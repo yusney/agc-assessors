@@ -9,8 +9,7 @@
                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                  loading="lazy">
         @else
-            <div class="w-full h-full bg-gradient-to-br from-[#e7e8ef] to-[#d9d9e1]
-                        group-hover:scale-105 transition-transform duration-700 ease-out"></div>
+            @include('public.components.brand-cover')
         @endif
     </a>
     <div class="flex-grow flex flex-col">

@@ -8,7 +8,7 @@
     }
     $seoDesc  = $service->seo()->description()->get($locale);
     if ($seoDesc === '') {
-        $seoDesc = Str::limit(strip_tags($service->description()->get($locale)), 159, '');
+        $seoDesc = Str::limit(App\Support\TextSummary::of($service->description()->get($locale)), 159, '');
     }
 @endphp
 
@@ -73,7 +73,7 @@
 
                 @php
                     $desc = $service->description()->get(app()->getLocale());
-                    $excerpt = Str::limit(strip_tags($desc), 200);
+                    $excerpt = Str::limit(App\Support\TextSummary::of($desc), 200);
                 @endphp
 
                 @if($excerpt)

@@ -27,7 +27,7 @@
                              alt="{{ $article->title()->get(app()->getLocale()) }}"
                              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
                     @else
-                        <div class="w-full h-full bg-gradient-to-br from-[#e7e8ef] to-[#d9d9e1]"></div>
+                        @include('public.components.brand-cover')
                     @endif
                     <div class="absolute top-5 left-5 bg-white/95 backdrop-blur-md text-[#0f172a] text-[13px] font-medium tracking-wide px-4 py-1.5 rounded-full shadow-sm">
                         {{ __('messages.nav.news') }}

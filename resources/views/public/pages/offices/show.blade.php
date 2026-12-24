@@ -93,9 +93,6 @@
                     <span class="font-headline text-[120px] font-bold text-[#00346f]/15 select-none leading-none">
                         {{ mb_substr($city, 0, 1) }}
                     </span>
-                    <p class="text-[14px] text-[#64748B] mt-2 px-6">
-                        {{ __('messages.offices.cover_upload_hint') }}
-                    </p>
                 </div>
             </div>
             @endif
@@ -187,11 +184,9 @@
             @if($hours !== '')
             <div class="mt-6 pt-6 border-t border-[#E2E8F0]">
                 <h3 class="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#64748B] mb-3">
-                    {{ __('messages.offices.col_hours') }}
+                    {{ __('messages.contact.hours_label') }}
                 </h3>
-                <p class="text-[14px] text-[#424751] leading-relaxed whitespace-pre-line">
-                    {{ $hours }}
-                </p>
+                <p class="text-[14px] text-[#424751] leading-relaxed whitespace-pre-line">{{ trim($hours) }}</p>
             </div>
             @endif
 

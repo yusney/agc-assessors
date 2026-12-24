@@ -4,7 +4,11 @@
     $description = is_array($footer['description'] ?? null)
         ? ($footer['description'][$locale] ?? $footer['description']['ca'] ?? '')
         : ($footer['description'] ?? '');
-    $copyright = $footer['copyright'] ?? '© ' . date('Y') . ' AGC Assessors. Tots els drets reservats.';
+    // The standard notice follows the current year and the page language; a custom text is kept as written.
+    $copyright = trim((string) ($footer['copyright'] ?? ''));
+    if ($copyright === '' || preg_match('/^© \d{4} AGC Assessors\. Tots els drets reservats\.?$/u', $copyright)) {
+        $copyright = '© ' . now()->year . ' AGC Assessors. ' . __('messages.footer.rights');
+    }
     $phone     = $footer['phone'] ?? null;
     $emailAddr = $footer['email'] ?? null;
     $navLinks   = $footer['nav_links'] ?? [];

@@ -31,9 +31,6 @@
         @foreach($services as $i => $service)
         @php
             $icon        = $icons[$i % count($icons)];
-            $name        = addslashes($service->name()->get(app()->getLocale()));
-            $description = addslashes(strip_tags(Str::limit($service->description()->get(app()->getLocale()), 200)));
-            $coverUrl    = $service->coverUrl() ?? '';
             $url         = $localizedUrl('/serveis/' . $service->slug()->value());
         @endphp
         <a href="{{ $url }}"
@@ -62,7 +59,7 @@
                 {{ $service->name()->get(app()->getLocale()) }}
             </h2>
             <p class="text-[16px] text-[#64748B] line-clamp-4 mb-6 flex-grow font-light leading-relaxed">
-                {!! strip_tags($service->description()->get(app()->getLocale())) !!}
+                {{ App\Support\TextSummary::of($service->description()->get(app()->getLocale())) }}
             </p>
             <div class="flex items-center text-[#1E293B] font-medium text-[15px]
                         group-hover:text-[#00346f] transition-colors mt-auto pt-4

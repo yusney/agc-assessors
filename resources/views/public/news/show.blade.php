@@ -188,7 +188,7 @@
                 <h3 class="font-headline text-[24px] font-bold text-[#1E293B] mb-2">
                     {{ __('messages.home.newsletter_title') }}
                 </h3>
-                <p class="text-[16px] text-[#64748B] mb-8 max-w-md mx-auto font-light leading-relaxed">
+                <p class="text-[16px] text-[#56657a] mb-8 max-w-md mx-auto font-light leading-relaxed">
                     {{ __('messages.home.newsletter_subtitle') }}
                 </p>
 
@@ -230,7 +230,7 @@
                             <input type="checkbox" name="newsletter_privacy" id="newsletter_privacy_news" value="1"
                                    x-model="accepted"
                                    class="mt-0.5 w-4 h-4 rounded border-[#c2c6d3] accent-[#00346f] cursor-pointer">
-                            <label for="newsletter_privacy_news" class="text-[13px] text-[#64748B] cursor-pointer leading-relaxed">
+                            <label for="newsletter_privacy_news" class="text-[13px] text-[#56657a] cursor-pointer leading-relaxed">
                                 {!! __('messages.home.newsletter_privacy', ['url' => LaravelLocalization::getLocalizedURL(app()->getLocale(), '/pages/privacy-policy')]) !!}
                             </label>
                         </div>

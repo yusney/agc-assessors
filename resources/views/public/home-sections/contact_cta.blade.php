@@ -12,7 +12,7 @@
                 {{ $section->localized('title') }}
             </{{ $headingTag ?? 'h2' }}>
             @if($section->localized('subtitle'))
-                <p class="text-[18px] text-[#64748B] font-light leading-relaxed">{{ $section->localized('subtitle') }}</p>
+                <p class="text-[18px] text-[#56657a] font-light leading-relaxed">{{ $section->localized('subtitle') }}</p>
             @endif
         </div>
 
@@ -40,7 +40,7 @@
                         @csrf
                         <x-spam-protection />
                         <div class="flex flex-col sm:flex-row gap-4">
-                            <input type="email" name="email" required placeholder="{{ $placeholder }}" class="flex-grow bg-white border border-[#c2c6d3]/50 rounded-full px-6 py-4 text-[16px] text-[#1E293B] placeholder:text-[#64748B]/60 focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f] shadow-sm transition-all">
+                            <input type="email" name="email" required placeholder="{{ $placeholder }}" class="flex-grow bg-white border border-[#c2c6d3]/50 rounded-full px-6 py-4 text-[16px] text-[#1E293B] placeholder:text-[#56657a] focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f] shadow-sm transition-all">
                             <button type="submit" class="btn-primary text-[16px] px-8 py-4 whitespace-nowrap"
                                     :disabled="!accepted || isSubmitting"
                                     :class="(!accepted || isSubmitting) ? 'opacity-50 cursor-not-allowed' : ''">
@@ -52,13 +52,13 @@
                             <input type="checkbox" name="newsletter_privacy" id="newsletter_privacy_home" value="1"
                                    x-model="accepted"
                                    class="mt-0.5 w-4 h-4 rounded border-[#c2c6d3] accent-[#00346f] cursor-pointer">
-                            <label for="newsletter_privacy_home" class="text-[13px] text-[#64748B] cursor-pointer leading-relaxed">
+                            <label for="newsletter_privacy_home" class="text-[13px] text-[#56657a] cursor-pointer leading-relaxed">
                                 {!! __('messages.home.newsletter_privacy', ['url' => LaravelLocalization::getLocalizedURL(app()->getLocale(), '/pages/privacy-policy')]) !!}
                             </label>
                         </div>
                     </form>
                 </div>
-                <p class="text-[13px] text-[#64748B]/70 mt-4 text-center lg:text-right font-light">{{ $legal }}</p>
+                <p class="text-[13px] text-[#56657a] mt-4 text-center lg:text-right font-light">{{ $legal }}</p>
             @elseif($section->localized('cta_label') && $section->cta_url)
                 <div class="flex justify-center lg:justify-end">
                     <a href="{{ url(App\Support\LocalizedUrl::link($section->cta_url)) }}" class="btn-primary text-[16px] px-10 py-4">

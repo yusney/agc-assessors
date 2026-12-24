@@ -12,7 +12,7 @@
 
         {{-- Section header --}}
         <div class="text-center mb-12 md:mb-16">
-            <p class="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#00B4D8] mb-4">
+            <p class="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#00758f] mb-4">
                 {{ $locale === 'ca' ? 'Testimonis' : ($locale === 'es' ? 'Testimonios' : 'Testimonials') }}
             </p>
             @if($title)

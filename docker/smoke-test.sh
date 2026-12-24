@@ -63,6 +63,9 @@ for _ in $(seq 40); do
 done
 [[ "$health" == healthy ]] || fail "the container is $health"
 
+opcache="$(docker exec "$name-app" php -r 'echo ini_get("opcache.enable");')" || true
+[[ "$opcache" == 1 ]] || fail 'OPcache is disabled'
+
 # /search runs the PostgreSQL full-text query.
 for path in / /serveis /oficines /actualitat /contacte /search?q=fiscal /admin/login /sitemap.xml; do
     status="$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'Accept-Language: ca' "$base_url$path")" || true

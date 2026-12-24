@@ -53,7 +53,7 @@
                             <p class="text-[18px] md:text-[20px] text-white/80 leading-relaxed font-light mb-8">{{ $body }}</p>
                         @endif
                         @if($ctaLabel && data_get($item, 'cta_url'))
-                            <a href="{{ url(data_get($item, 'cta_url')) }}" class="inline-flex items-center justify-center gap-2 bg-white text-[#1E293B] font-medium px-7 py-3 rounded-full hover:bg-[#d7e2ff] transition-colors duration-300">
+                            <a href="{{ url(App\Support\LocalizedUrl::link(data_get($item, 'cta_url'))) }}" class="inline-flex items-center justify-center gap-2 bg-white text-[#1E293B] font-medium px-7 py-3 rounded-full hover:bg-[#d7e2ff] transition-colors duration-300">
                                 {{ $ctaLabel }}
                                 <span class="material-symbols-outlined text-[20px]">&#xe941;</span>
                             </a>

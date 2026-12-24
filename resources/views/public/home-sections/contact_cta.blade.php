@@ -61,7 +61,7 @@
                 <p class="text-[13px] text-[#64748B]/70 mt-4 text-center lg:text-right font-light">{{ $legal }}</p>
             @elseif($section->localized('cta_label') && $section->cta_url)
                 <div class="flex justify-center lg:justify-end">
-                    <a href="{{ url($section->cta_url) }}" class="btn-primary text-[16px] px-10 py-4">
+                    <a href="{{ url(App\Support\LocalizedUrl::link($section->cta_url)) }}" class="btn-primary text-[16px] px-10 py-4">
                         {{ $section->localized('cta_label') }}
                         <span class="material-symbols-outlined text-[20px]">&#xe941;</span>
                     </a>

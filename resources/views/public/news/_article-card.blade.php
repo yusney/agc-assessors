@@ -1,6 +1,6 @@
 @php $locale = app()->getLocale(); @endphp
 <article class="flex flex-col group cursor-pointer">
-    <a href="{{ url('/actualitat/' . $article->slug()) }}"
+    <a href="{{ url(App\Support\LocalizedUrl::path('/actualitat/' . $article->slug())) }}"
        class="relative w-full aspect-video overflow-hidden rounded-xl bg-[#e7e8ef] mb-6 block">
         @if($article->coverUrl())
             <img src="{{ $article->coverUrl() }}"
@@ -24,7 +24,7 @@
         </div>
         <h3 class="font-headline text-[24px] text-[#0f172a] font-semibold leading-tight line-clamp-3 mb-3
                    group-hover:text-[#00346f] transition-colors duration-300">
-            <a href="{{ url('/actualitat/' . $article->slug()) }}">
+            <a href="{{ url(App\Support\LocalizedUrl::path('/actualitat/' . $article->slug())) }}">
                 {{ $article->title()->get($locale) }}
             </a>
         </h3>
@@ -32,7 +32,7 @@
             {{ $article->excerpt()->get($locale) }}
         </p>
         <div class="mt-auto">
-            <a href="{{ url('/actualitat/' . $article->slug()) }}"
+            <a href="{{ url(App\Support\LocalizedUrl::path('/actualitat/' . $article->slug())) }}"
                class="inline-flex items-center text-[#00346f] font-semibold text-[15px]
                       group-hover:text-[#00B4D8] transition-colors">
                 {{ __('messages.news.read_more') }}

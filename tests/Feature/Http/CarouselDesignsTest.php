@@ -6,6 +6,7 @@ namespace Tests\Feature\Http;
 
 use AGC\Filament\Resources\HomeSectionResource\Pages\EditHomeSection;
 use AGC\Infrastructure\Persistence\Eloquent\Models\HomeSection;
+use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -75,6 +76,37 @@ final class CarouselDesignsTest extends TestCase
 
         $section->update(['settings' => ['carousel_design' => 'panels']]);
         $this->get('/es')->assertOk()->assertSee('class="hc hc-panels"', false)->assertDontSee('hc-panels-light', false);
+    }
+
+    public function test_light_panels_offer_the_phone_next_to_the_button(): void
+    {
+        $section = $this->carousel(['carousel_design' => 'panels-light']);
+        $this->get('/es')->assertOk()->assertDontSee('hc-phone', false);
+
+        SiteSetting::set('footer', ['phone' => '+34 93 862 61 00']);
+        $html = (string) $this->get('/es')->assertOk()->assertSee('href="tel:+34938626100" class="hc-phone"', false)->getContent();
+        $this->assertSame(1, preg_match_all('/<h1\b/', $html));
+        $this->assertStringContainsString('<p class="hc-eyebrow" aria-hidden="true">Título</p>', $html);
+
+        $section->update(['settings' => ['carousel_design' => 'panels']]);
+        $this->get('/es')->assertOk()->assertDontSee('hc-phone', false)->assertDontSee('hc-eyebrow', false);
+    }
+
+    public function test_stats_can_be_shown_as_a_blue_band(): void
+    {
+        $stats = [['value' => '+30', 'label' => ['ca' => 'Anys', 'es' => 'Años']], ['value' => 'UNE 420001', 'label' => ['ca' => 'Qualitat']]];
+        $section = HomeSection::create(['type' => 'stats', 'slug' => 'stats', 'sort_order' => 2, 'is_active' => true, 'title' => ['ca' => 'Xifres'], 'settings' => ['stats' => $stats]]);
+        $this->get('/es')->assertOk()->assertSee('+30')->assertDontSee('stats-band', false);
+
+        $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate('super_admin', 'web')));
+        Livewire::test(EditHomeSection::class, ['record' => $section->getRouteKey()])
+            ->assertSchemaStateSet(['settings.stats_design' => 'card'])
+            ->fillForm(['settings.stats_design' => 'band'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(['+30', 'UNE 420001'], array_values(array_column($section->refresh()->setting('stats'), 'value')));
+        $this->get('/es')->assertOk()->assertSee('stats-band', false)->assertSee('+30')->assertSee('Años')->assertSee('UNE 420001')->assertSee('Qualitat');
     }
 
     public function test_autoplay_can_be_turned_off(): void

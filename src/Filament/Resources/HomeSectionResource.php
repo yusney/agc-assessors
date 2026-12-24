@@ -259,6 +259,13 @@ class HomeSectionResource extends Resource
                                 ->hidden(fn (Get $get): bool => $get('type') !== 'stats')
                                 ->description('Cada ítem muestra un número grande y una etiqueta debajo.')
                                 ->schema([
+                                    Radio::make('settings.stats_design')
+                                        ->label('Diseño')
+                                        ->options(['card' => 'Recuadro blanco', 'band' => 'Franja azul'])
+                                        ->descriptions(['band' => 'A todo el ancho. Recomendada justo debajo del carrusel, con 3 o 4 datos.'])
+                                        ->formatStateUsing(fn (?string $state): string => $state ?? 'card')
+                                        ->default('card')
+                                        ->required(),
                                     Repeater::make('settings.stats')
                                         ->hiddenLabel()
                                         ->schema([

@@ -21,7 +21,7 @@
             'description' => strip_tags(Str::limit($service->description()->get(app()->getLocale()), 200)),
             'icon'        => App\Support\MaterialIcon::glyph(data_get($item, 'icon') ?: 'star'),
             'coverUrl'    => $service->coverUrl() ?? '',
-            'url'         => url('/serveis/' . $service->slug()->value()),
+            'url'         => url(App\Support\LocalizedUrl::path('/serveis/' . $service->slug()->value())),
         ]];
     })->all();
 @endphp

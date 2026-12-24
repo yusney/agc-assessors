@@ -11,7 +11,7 @@
         </div>
 
         @if($section->localized('cta_label') && $section->cta_url)
-            <a href="{{ url($section->cta_url) }}" class="hidden md:inline-flex items-center text-[#1E293B] font-medium text-[15px] hover:text-[#00346f] transition-colors pb-1 border-b-2 border-transparent hover:border-[#00346f]">
+            <a href="{{ url(App\Support\LocalizedUrl::link($section->cta_url)) }}" class="hidden md:inline-flex items-center text-[#1E293B] font-medium text-[15px] hover:text-[#00346f] transition-colors pb-1 border-b-2 border-transparent hover:border-[#00346f]">
                 {{ $section->localized('cta_label') }}
                 <span class="material-symbols-outlined ml-1 text-[20px]">&#xe5c8;</span>
             </a>
@@ -20,7 +20,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
         @foreach(array_slice($news, 0, (int) $section->setting('limit', 3)) as $article)
-            <a href="{{ url('/actualitat/' . $article->slug()) }}" class="news-card group">
+            <a href="{{ url(App\Support\LocalizedUrl::path('/actualitat/' . $article->slug())) }}" class="news-card group">
                 <div class="aspect-[4/3] bg-[#e7e8ef] relative overflow-hidden">
                     @if($article->coverUrl())
                         <img src="{{ $article->coverUrl() }}" loading="lazy"
@@ -51,7 +51,7 @@
 
     @if($section->localized('cta_label') && $section->cta_url)
         <div class="mt-10 text-center md:hidden">
-            <a href="{{ url($section->cta_url) }}" class="btn-outline w-full justify-center">{{ $section->localized('cta_label') }}</a>
+            <a href="{{ url(App\Support\LocalizedUrl::link($section->cta_url)) }}" class="btn-outline w-full justify-center">{{ $section->localized('cta_label') }}</a>
         </div>
     @endif
 </section>

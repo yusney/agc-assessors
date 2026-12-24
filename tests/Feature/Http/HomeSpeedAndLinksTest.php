@@ -6,6 +6,8 @@ namespace Tests\Feature\Http;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\EloquentOffice;
 use AGC\Infrastructure\Persistence\Eloquent\Models\HomeSection;
+use AGC\Infrastructure\Persistence\Eloquent\Models\NewsModel;
+use AGC\Infrastructure\Persistence\Eloquent\Models\ServiceModel;
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use App\Support\LocalizedUrl;
 use App\Support\MaterialIcon;
@@ -38,6 +40,35 @@ final class HomeSpeedAndLinksTest extends TestCase
         $this->assertStringContainsString('href="https://agc.test'.$prefix.'/pages/cookie-policy"', $html);
         $this->assertStringContainsString('href="'.$prefix.'/pages/legal-notice"', $html);
         $this->assertStringContainsString('agc.test'.$prefix.'/search?q=', str_replace('\/', '/', $html));
+    }
+
+    #[DataProvider('locales')]
+    public function test_section_and_news_links_keep_the_language_of_the_page(string $page, string $prefix): void
+    {
+        $news = NewsModel::create(['slug' => 'nova', 'title' => ['ca' => 'Nova'], 'excerpt' => ['ca' => 'x'], 'body' => ['ca' => 'x'], 'published' => true, 'published_at' => now()->subDay()]);
+        ServiceModel::create(['slug' => 'fiscal', 'name' => ['ca' => 'Fiscal'], 'description' => ['ca' => 'x'], 'active' => true, 'sort_order' => 1]);
+        foreach (['hero', 'services_highlight', 'news_highlight', 'contact_cta', 'carousel'] as $order => $type) {
+            HomeSection::create([
+                'type' => $type, 'slug' => $type, 'sort_order' => $order, 'is_active' => true, 'title' => ['ca' => 'Títol'], 'settings' => ['service_items' => [['service_slug' => 'fiscal']]],
+                'cta_label' => ['ca' => 'Més'], 'cta_url' => '/pagina-'.$order, 'secondary_cta_label' => ['ca' => 'Altre'], 'secondary_cta_url' => '/segona-'.$order,
+                'carousel_items' => [['image_url' => 'https://example.com/a.jpg', 'cta_url' => '/diapositiva', 'cta_label' => ['ca' => 'Obrir'], 'title' => ['ca' => 'Primer']]],
+            ]);
+        }
+
+        $html = str_replace('\/', '/', (string) $this->get($page)->assertOk()->getContent());
+        foreach (['/pagina-0', '/segona-0', '/pagina-2', '/pagina-3', '/diapositiva', '/actualitat/'.$news->slug, '/serveis/fiscal'] as $path) {
+            $this->assertStringContainsString(url($prefix.$path), $html);
+            if ($prefix !== '') {
+                $this->assertStringNotContainsString('href="'.url($path), $html);
+            }
+        }
+
+        $list = (string) $this->get($prefix.'/actualitat')->assertOk()->getContent();
+        $this->assertStringContainsString('href="'.url($prefix.'/actualitat/'.$news->slug).'"', $list);
+        $this->assertStringContainsString('fetch(`'.url($prefix.'/actualitat').'?page=', $list);
+        if ($prefix !== '') {
+            $this->assertStringNotContainsString('href="'.url('/actualitat/'.$news->slug), $list);
+        }
     }
 
     public function test_only_internal_pages_are_localized(): void

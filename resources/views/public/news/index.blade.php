@@ -77,7 +77,7 @@ function infiniteScroll() {
             this.page++;
 
             try {
-                const response = await fetch(`{{ url('/actualitat') }}?page=${this.page}`, {
+                const response = await fetch(`{{ url(App\Support\LocalizedUrl::path('/actualitat')) }}?page=${this.page}`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json',

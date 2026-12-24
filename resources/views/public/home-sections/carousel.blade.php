@@ -1,6 +1,6 @@
 @php
     $design = $section->setting('carousel_design');
-    $isFullWidth = in_array($design, ['panoramic', 'curtain', 'panels'], true);
+    $isFullWidth = in_array($design, ['panoramic', 'curtain', 'panels', 'panels-light'], true);
     $items = collect($section->carousel_items ?? [])
         ->map(function (array $item) use ($isFullWidth): array {
             $media = data_get($item, 'media_id') ? \Awcodes\Curator\Models\Media::find((int) $item['media_id']) : null;

@@ -187,12 +187,14 @@ class HomeSectionResource extends Resource
                                             'panoramic' => 'Panorámica',
                                             'curtain' => 'Cortina',
                                             'panels' => 'Paneles',
+                                            'panels-light' => 'Paneles claros',
                                         ])
                                         ->descriptions([
                                             'classic' => 'Recuadro centrado con flechas, debajo del título.',
                                             'panoramic' => 'Foto a todo el ancho con acercamiento lento y el texto encima.',
                                             'curtain' => 'Foto a todo el ancho sin texto encima. La siguiente entra desde la derecha y el texto va en una franja azul.',
                                             'panels' => 'Todas las fotos a la vez. Al pulsar una, se abre. Recomendado de 2 a 5 diapositivas.',
+                                            'panels-light' => 'Igual que Paneles, con velo blanco y texto azul. Recomendado para fotos claras, con lo importante a la derecha.',
                                         ])
                                         ->helperText('Los diseños a todo el ancho no muestran el antetítulo ni el subtítulo de la sección. Usa fotos horizontales de unos 2400 px.')
                                         ->formatStateUsing(fn (?string $state): string => $state ?? 'classic')

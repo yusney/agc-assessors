@@ -26,6 +26,8 @@
         ];
     });
     $hasControls = $slides->count() > 1;
+    // The light panels only change the colours of the panels.
+    $layout = $design === 'panels-light' ? 'panels' : $design;
 @endphp
 
 <section
@@ -34,7 +36,7 @@
     x-on:focusin="pauseForKeyboard($event)"
     aria-label="{{ $section->localized('title') }}"
     style="--hc-interval: {{ $interval }}s; --hc-others: {{ $slides->count() - 1 }}"
-    class="hc hc-{{ $design }}"
+    @class(['hc', 'hc-'.$layout, 'hc-panels-light' => $design === 'panels-light'])
 >
-    @include('public.home-sections.carousel.' . $design)
+    @include('public.home-sections.carousel.' . $layout)
 </section>

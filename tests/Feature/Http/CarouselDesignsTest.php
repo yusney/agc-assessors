@@ -20,7 +20,7 @@ final class CarouselDesignsTest extends TestCase
     /** @return array<string, array{string}> */
     public static function designs(): array
     {
-        return ['panoramic' => ['panoramic'], 'curtain' => ['curtain'], 'panels' => ['panels']];
+        return ['panoramic' => ['panoramic'], 'curtain' => ['curtain'], 'panels' => ['panels'], 'light panels' => ['panels-light']];
     }
 
     #[DataProvider('designs')]
@@ -68,6 +68,15 @@ final class CarouselDesignsTest extends TestCase
         $this->get('/es')->assertOk()->assertSee('rounded-[2.5rem]', false)->assertSee('Subtítulo')->assertDontSee('heroCarousel', false);
     }
 
+    public function test_light_panels_share_the_layout_of_the_panels(): void
+    {
+        $section = $this->carousel(['carousel_design' => 'panels-light']);
+        $this->get('/es')->assertOk()->assertSee('class="hc hc-panels hc-panels-light"', false);
+
+        $section->update(['settings' => ['carousel_design' => 'panels']]);
+        $this->get('/es')->assertOk()->assertSee('class="hc hc-panels"', false)->assertDontSee('hc-panels-light', false);
+    }
+
     public function test_autoplay_can_be_turned_off(): void
     {
         $this->carousel(['carousel_design' => 'panoramic', 'carousel_autoplay' => false]);
@@ -91,6 +100,12 @@ final class CarouselDesignsTest extends TestCase
         $this->assertSame(6, (int) $section->setting('carousel_interval'));
         $this->assertTrue($section->setting('carousel_autoplay'));
         $this->assertSame(['Primero', 'Segundo'], array_values(array_map(fn (array $item): string => $item['title']['es'], $section->carousel_items)));
+
+        Livewire::test(EditHomeSection::class, ['record' => $section->getRouteKey()])
+            ->fillForm(['settings.carousel_design' => 'panels-light'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('panels-light', $section->refresh()->setting('carousel_design'));
 
         Livewire::test(EditHomeSection::class, ['record' => $section->getRouteKey()])
             ->fillForm(['settings.carousel_design' => 'other', 'settings.carousel_interval' => 1])

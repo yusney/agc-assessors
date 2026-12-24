@@ -32,9 +32,9 @@
 
             {{-- Col 2: Navigation --}}
             <div>
-                <h4 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#56657a] mb-5">
+                <h2 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#56657a] mb-5">
                     {{ __('messages.footer.links') }}
-                </h4>
+                </h2>
                 <nav class="flex flex-col gap-3">
                     @foreach($navLinks as $link)
                         @php $label = $link['label_' . $locale] ?? $link['label_ca'] ?? ''; @endphp
@@ -52,9 +52,9 @@
             <div class="space-y-6">
                 {{-- Contact --}}
                 <div>
-                    <h4 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#56657a] mb-5">
+                    <h2 class="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#56657a] mb-5">
                         {{ __('messages.footer.contact') }}
-                    </h4>
+                    </h2>
                     <div class="space-y-3.5">
                         @if($phone)
                         <a href="tel:{{ $phone }}"

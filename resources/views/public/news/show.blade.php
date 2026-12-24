@@ -185,9 +185,9 @@
             <div class="absolute top-0 right-0 w-32 h-32 bg-[#00346f]/5 rounded-full blur-3xl -mr-10 -mt-10"></div>
             <div class="absolute bottom-0 left-0 w-32 h-32 bg-[#00B4D8]/5 rounded-full blur-3xl -ml-10 -mb-10"></div>
             <div class="relative z-10">
-                <h3 class="font-headline text-[24px] font-bold text-[#1E293B] mb-2">
+                <h2 class="font-headline text-[24px] font-bold text-[#1E293B] mb-2">
                     {{ __('messages.home.newsletter_title') }}
-                </h3>
+                </h2>
                 <p class="text-[16px] text-[#56657a] mb-8 max-w-md mx-auto font-light leading-relaxed">
                     {{ __('messages.home.newsletter_subtitle') }}
                 </p>

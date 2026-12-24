@@ -11,6 +11,8 @@ use AGC\Infrastructure\Persistence\Eloquent\Models\ServiceModel;
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use App\Support\LocalizedUrl;
 use App\Support\MaterialIcon;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Finder\Finder;
@@ -132,6 +134,66 @@ final class HomeSpeedAndLinksTest extends TestCase
 
         $this->assertSame("\u{e5c8}", MaterialIcon::glyph('arrow_forward'));
         $this->assertSame('rocket_launch', MaterialIcon::glyph('rocket_launch'));
+    }
+
+    public function test_every_contact_field_is_tied_to_its_label(): void
+    {
+        $page = $this->document('/es/contacte');
+
+        foreach (['name', 'email', 'phone', 'subject', 'message', 'privacy'] as $name) {
+            $id = $page->evaluate("string(//main//*[@name='{$name}']/@id)");
+            $this->assertNotSame('', $id, $name);
+            $this->assertSame(1.0, $page->evaluate("count(//*[@id='{$id}'])"), $name);
+            $this->assertNotSame('', $page->evaluate("normalize-space(//label[@for='{$id}'])"), $name);
+        }
+    }
+
+    public function test_news_list_links_have_a_name(): void
+    {
+        NewsModel::create(['slug' => 'nova', 'title' => ['ca' => 'Nova'], 'excerpt' => ['ca' => 'x'], 'body' => ['ca' => 'x'], 'published' => true, 'published_at' => now()->subDay()]);
+        $links = $this->document('/es/actualitat')->query("//main//a[contains(@href, '/actualitat/nova')]");
+
+        $this->assertSame(3, $links->length);
+        foreach ($links as $link) {
+            $isHidden = $link->getAttribute('aria-hidden') === 'true' && $link->getAttribute('tabindex') === '-1';
+            $this->assertTrue($isHidden || trim($link->textContent) !== '');
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function pagesWithHeadings(): array
+    {
+        $pages = ['/es', '/es/actualitat', '/es/actualitat/nova', '/es/contacte', '/es/equip', '/es/oficines', '/es/oficines/granollers', '/es/serveis', '/es/serveis/fiscal', '/es/search', '/es/work-with-us', '/es/newsletter/unsubscribe'];
+
+        return array_combine($pages, array_map(static fn (string $page): array => [$page], $pages));
+    }
+
+    #[DataProvider('pagesWithHeadings')]
+    public function test_headings_do_not_skip_levels(string $path): void
+    {
+        NewsModel::create(['slug' => 'nova', 'title' => ['ca' => 'Nova'], 'excerpt' => ['ca' => 'x'], 'body' => ['ca' => 'x'], 'published' => true, 'published_at' => now()->subDay()]);
+        ServiceModel::create(['slug' => 'fiscal', 'name' => ['ca' => 'Fiscal'], 'description' => ['ca' => 'x'], 'active' => true, 'sort_order' => 1]);
+        EloquentOffice::create([
+            'name' => ['ca' => 'Oficina'], 'address' => ['ca' => 'Carrer 1'], 'city' => ['ca' => 'Granollers'],
+            'slug' => ['ca' => 'granollers'], 'lat' => 41.6, 'lng' => 2.28, 'is_active' => true,
+        ]);
+        SiteSetting::set('footer', ['phone' => '930000000', 'email' => 'a@example.com']);
+
+        $previous = null;
+        foreach ($this->document($path)->query('//h1|//h2|//h3|//h4|//h5|//h6') as $heading) {
+            $level = (int) substr($heading->nodeName, 1);
+            $this->assertLessThanOrEqual(($previous ?? $level) + 1, $level, trim($heading->textContent));
+            $previous = $level;
+        }
+        $this->assertNotNull($previous);
+    }
+
+    private function document(string $path): DOMXPath
+    {
+        $document = new DOMDocument;
+        @$document->loadHTML('<?xml encoding="utf-8">'.$this->get($path)->assertOk()->getContent());
+
+        return new DOMXPath($document);
     }
 
     /** @return array<string, array{string, string}> */

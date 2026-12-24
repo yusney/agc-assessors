@@ -1,6 +1,7 @@
 @php $locale = app()->getLocale(); @endphp
 <article class="flex flex-col group cursor-pointer">
     <a href="{{ url(App\Support\LocalizedUrl::path('/actualitat/' . $article->slug())) }}"
+       tabindex="-1" aria-hidden="true"
        class="relative w-full aspect-video overflow-hidden rounded-xl bg-[#e7e8ef] mb-6 block">
         @if($article->coverUrl())
             <img src="{{ $article->coverUrl() }}"
@@ -22,12 +23,12 @@
                 {{ $article->publishedAt()?->format('d M Y') }}
             </time>
         </div>
-        <h3 class="font-headline text-[24px] text-[#0f172a] font-semibold leading-tight line-clamp-3 mb-3
+        <h2 class="font-headline text-[24px] text-[#0f172a] font-semibold leading-tight line-clamp-3 mb-3
                    group-hover:text-[#00346f] transition-colors duration-300">
             <a href="{{ url(App\Support\LocalizedUrl::path('/actualitat/' . $article->slug())) }}">
                 {{ $article->title()->get($locale) }}
             </a>
-        </h3>
+        </h2>
         <p class="text-[16px] text-[#424751] line-clamp-3 mb-4 flex-grow leading-relaxed">
             {{ $article->excerpt()->get($locale) }}
         </p>

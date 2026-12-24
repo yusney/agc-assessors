@@ -88,10 +88,10 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1E293B] mb-2">
+                    <label for="contact-name" class="block text-[14px] font-medium text-[#1E293B] mb-2">
                         {{ __('messages.contact.name') }} *
                     </label>
-                    <input type="text" name="name" value="{{ old('name') }}" required
+                    <input type="text" name="name" id="contact-name" value="{{ old('name') }}" required
                            class="w-full rounded-xl border border-[#c2c6d3] px-4 py-3 text-[16px]
                                   text-[#1E293B] placeholder:text-[#64748B]/50
                                   focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f]
@@ -99,10 +99,10 @@
                     @error('name')<p class="mt-1 text-[13px] text-red-500">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1E293B] mb-2">
+                    <label for="contact-email" class="block text-[14px] font-medium text-[#1E293B] mb-2">
                         {{ __('messages.contact.email') }} *
                     </label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
+                    <input type="email" name="email" id="contact-email" value="{{ old('email') }}" required
                            class="w-full rounded-xl border border-[#c2c6d3] px-4 py-3 text-[16px]
                                   text-[#1E293B] placeholder:text-[#64748B]/50
                                   focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f]
@@ -113,19 +113,19 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1E293B] mb-2">
+                    <label for="contact-phone" class="block text-[14px] font-medium text-[#1E293B] mb-2">
                         {{ __('messages.contact.phone') }}
                     </label>
-                    <input type="tel" name="phone" value="{{ old('phone') }}"
+                    <input type="tel" name="phone" id="contact-phone" value="{{ old('phone') }}"
                            class="w-full rounded-xl border border-[#c2c6d3] px-4 py-3 text-[16px]
                                   text-[#1E293B] placeholder:text-[#64748B]/50
                                   focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f]">
                 </div>
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1E293B] mb-2">
+                    <label for="contact-subject" class="block text-[14px] font-medium text-[#1E293B] mb-2">
                         {{ __('messages.contact.subject') }} *
                     </label>
-                    <input type="text" name="subject" value="{{ old('subject') }}" required
+                    <input type="text" name="subject" id="contact-subject" value="{{ old('subject') }}" required
                            class="w-full rounded-xl border border-[#c2c6d3] px-4 py-3 text-[16px]
                                   text-[#1E293B] placeholder:text-[#64748B]/50
                                   focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f]
@@ -135,10 +135,10 @@
             </div>
 
             <div>
-                <label class="block text-[14px] font-medium text-[#1E293B] mb-2">
+                <label for="contact-message" class="block text-[14px] font-medium text-[#1E293B] mb-2">
                     {{ __('messages.contact.message') }} *
                 </label>
-                <textarea name="message" rows="6" required
+                <textarea name="message" id="contact-message" rows="6" required
                           class="w-full rounded-xl border border-[#c2c6d3] px-4 py-3 text-[16px]
                                  text-[#1E293B] placeholder:text-[#64748B]/50 resize-none
                                  focus:outline-none focus:ring-1 focus:ring-[#00346f] focus:border-[#00346f]

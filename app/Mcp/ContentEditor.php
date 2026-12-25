@@ -163,7 +163,8 @@ final class ContentEditor
             $record->value = array_key_exists($id, ContentCatalog::settings()) && ContentCatalog::settings()[$id]['fields'] === ['value']
                 ? ($values['value'] ?? null)
                 : $values;
-            $record->save();
+            // Undoing the first text of a setting leaves it as it was: not saved.
+            $record->value === null ? $record->delete() : $record->save();
 
             return;
         }
@@ -197,7 +198,8 @@ final class ContentEditor
         if (! isset($this->appendable($type, $id)[$list])) {
             return false;
         }
-        $items = $list === '' ? $values : Arr::get($values, $list, []);
+        // Only a statistics section has that list; the others must not get one.
+        $items = $list === '' ? $values : Arr::get($values, $list);
 
         return is_array($items) && array_is_list($items) && $index === (string) count($items);
     }

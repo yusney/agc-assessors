@@ -82,6 +82,8 @@ final class McpWriteTest extends McpTestCase
 
         $this->assertFalse($this->write('update-content', ['type' => 'setting', 'id' => 'seo.global.es.title', 'changes' => ['value' => 'AGC']])['error']);
         $this->assertSame('AGC', SiteSetting::get('seo.global.es.title'));
+        $this->assertFalse($this->write('undo-change', ['change_id' => McpChange::max('id')])['error']);
+        $this->assertFalse(SiteSetting::where('key', 'seo.global.es.title')->exists());
         $this->assertTrue($this->write('update-content', ['type' => 'setting', 'id' => 'footer', 'changes' => ['phone' => '1']])['error']);
     }
 
@@ -182,10 +184,11 @@ final class McpWriteTest extends McpTestCase
         $this->assertFalse($page->refresh()->published);
     }
 
-    public function test_links_fit_in_the_database(): void
+    public function test_a_section_only_takes_its_own_fields_and_links_that_fit(): void
     {
         $section = HomeSection::create(['type' => 'intro', 'slug' => 'i', 'title' => self::TEXT, 'sort_order' => 1, 'is_active' => true]);
         $write = fn (string $url): bool => $this->write('update-content', ['type' => 'home_section', 'id' => (string) $section->id, 'changes' => ['cta_url' => $url]])['error'];
+        $this->assertTrue($this->write('update-content', ['type' => 'home_section', 'id' => (string) $section->id, 'changes' => ['settings.stats.0' => ['value' => '1', 'label' => self::TEXT]]])['error']);
         $this->assertTrue($write('/'.str_repeat('a', 255)));
         $this->assertFalse($write('/'.str_repeat('a', 254)));
     }

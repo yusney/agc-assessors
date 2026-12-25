@@ -47,6 +47,7 @@ final class McpTokenResource extends Resource
                         default => 'Activo',
                     })
                     ->color(fn (string $state): string => $state === 'Activo' ? 'success' : 'gray'),
+                TextColumn::make('can_write')->label('Permiso')->formatStateUsing(fn (bool $state): string => $state ? 'Leer y cambiar' : 'Solo leer'),
                 TextColumn::make('user.name')->label('Creado por'),
                 TextColumn::make('expires_at')->label('Caduca')->dateTime('d/m/Y'),
                 TextColumn::make('last_used_at')->label('Último uso')->dateTime('d/m/Y H:i')->placeholder('Nunca'),

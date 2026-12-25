@@ -24,7 +24,7 @@ final class McpAccessTest extends McpTestCase
         $this->assertNull($token->refresh()->last_used_at);
 
         $names = $this->rpc($plain, 'tools/list')->assertOk()->json('result.tools.*.name');
-        $this->assertSame(['list-content', 'get-content'], $names);
+        $this->assertSame(['list-content', 'get-content', 'list-changes'], $names);
         $this->assertNotNull($token->refresh()->last_used_at);
     }
 

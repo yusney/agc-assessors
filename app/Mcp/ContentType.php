@@ -12,7 +12,7 @@ final readonly class ContentType
 {
     /**
      * @param  class-string<Model>  $model
-     * @param  list<string>  $fields  dotted paths, where * is any key: a language or a list position
+     * @param  list<string>  $fields  dotted paths; a final * is a language, any other * a list position
      * @param  list<string>  $facts  plain columns that identify the item
      */
     public function __construct(
@@ -26,6 +26,12 @@ final readonly class ContentType
     /** @return array<string, mixed> */
     public function read(Model $record): array
     {
+        return self::only($this->values($record), $this->fields);
+    }
+
+    /** @return array<string, mixed> current value of every attribute that has visible fields */
+    public function values(Model $record): array
+    {
         $values = [];
         foreach (array_unique(array_map(fn (string $path): string => strtok($path, '.'), $this->fields)) as $attribute) {
             $values[$attribute] = in_array($attribute, $record->translatable ?? [], true)
@@ -33,7 +39,7 @@ final readonly class ContentType
                 : $record->getAttribute($attribute);
         }
 
-        return self::only($values, $this->fields);
+        return $values;
     }
 
     /** @return array<string, mixed> */
@@ -51,13 +57,23 @@ final readonly class ContentType
      */
     public static function only(array $values, array $fields): array
     {
-        $patterns = array_map(fn (string $path): string => str_replace('\*', '[^.]+', preg_quote($path, '/')), $fields);
-        $allowed = '/^(?:'.implode('|', $patterns).')$/';
-
         return Arr::undot(array_filter(
             Arr::dot($values),
-            fn (mixed $value, string|int $path): bool => preg_match($allowed, (string) $path) === 1,
+            fn (mixed $value, string|int $path): bool => self::matches((string) $path, $fields),
             ARRAY_FILTER_USE_BOTH,
         ));
+    }
+
+    /** @param  list<string>  $fields */
+    public static function matches(string $path, array $fields): bool
+    {
+        // At the end * is a language, elsewhere a list position.
+        $patterns = array_map(fn (string $field): string => str_replace(
+            ['LANGUAGE', '\*'],
+            ['(?:ca|es|en)', '[^.]+'],
+            preg_quote((string) preg_replace('/\.\*$/', '.LANGUAGE', $field), '/'),
+        ), $fields);
+
+        return preg_match('/^(?:'.implode('|', $patterns).')$/D', $path) === 1;
     }
 }

@@ -39,7 +39,7 @@ abstract class McpTestCase extends TestCase
      */
     protected function callTool(string $name, array $arguments = [], bool $canWrite = false): array
     {
-        [, $plain] = McpToken::issue($this->admin, 'Test', now()->addDay(), $canWrite);
+        [, $plain] = McpToken::issue($this->admin, $canWrite ? 'Writer' : 'Reader', now()->addDay(), $canWrite);
         $result = $this->rpc($plain, 'tools/call', ['name' => $name, 'arguments' => (object) $arguments])->assertOk()->json('result');
         $text = (string) data_get($result, 'content.0.text');
 

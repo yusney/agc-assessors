@@ -20,6 +20,19 @@ final class ContentCatalog
 {
     public const SETTING = 'setting';
 
+    /** Visible, but only a person changes them in the panel. */
+    public const READ_ONLY = [
+        'settings.limit', 'settings.columns', 'settings.carousel_design', 'settings.stats_design',
+        'settings.service_items.*.service_slug', 'settings.service_items.*.icon',
+        'url_path', 'benefits.*.icon', '*.icon', '*.platform',
+    ];
+
+    /** Lists that accept a new item, with the fields it must bring. */
+    public const APPENDABLE = [
+        'home_section' => ['settings.stats' => ['value', 'label.ca', 'label.es', 'label.en']],
+        'trust_bar' => ['' => ['title_ca', 'title_es', 'title_en', 'subtitle_ca', 'subtitle_es', 'subtitle_en']],
+    ];
+
     /** @return array<string, ContentType> */
     public static function types(): array
     {
@@ -41,8 +54,8 @@ final class ContentCatalog
                 'manager_name.*', 'manager_role.*', 'manager_bio.*', 'phone', 'email', 'is_active',
             ], ['is_active']),
             'team_member' => new ContentType('Team members', TeamMemberModel::class, 'name', ['name', 'role.*', 'bio.*', 'sort_order', 'active'], ['active']),
-            'news' => new ContentType('News articles', NewsModel::class, 'title', ['title.*', 'excerpt.*', 'body.*', ...$seo], ['slug', 'published', 'published_at']),
-            'page' => new ContentType('Pages such as the legal notice', PageModel::class, 'title', ['title.*', 'content.*', ...$seo], ['slug', 'published']),
+            'news' => new ContentType('News articles', NewsModel::class, 'title', ['title.*', 'excerpt.*', 'body.*', ...$seo, 'published'], ['slug', 'published', 'published_at']),
+            'page' => new ContentType('Pages such as the legal notice', PageModel::class, 'title', ['title.*', 'content.*', ...$seo, 'published'], ['slug', 'published']),
             'menu_item' => new ContentType('Main menu', MenuItem::class, 'label', ['label.*', 'url_path', 'sort_order', 'is_active'], ['is_active']),
         ];
     }

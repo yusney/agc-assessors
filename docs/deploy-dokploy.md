@@ -152,7 +152,7 @@ Usar **Volume Mount** (no Bind Mount):
 
 > **CRÍTICO**: Sin `agc-storage`, todas las imágenes subidas desde el panel de admin se pierden en cada redeploy. El contenedor se destruye y se crea uno nuevo desde la imagen — solo los volúmenes sobreviven.
 >
-> **No persistas `bootstrap/cache`**. Compose lo monta como `tmpfs` escribible por `www-data`; desaparece al recrear el contenedor para que ningún manifiesto de una versión anterior sobreviva al deploy.
+> **No persistas `bootstrap/cache`**. Compose lo monta como `tmpfs` escribible por `www-data`; desaparece al recrear el contenedor para que ningún manifiesto de una versión anterior sobreviva al deploy. En Dokploy no crees un volumen para esa carpeta: lo compartirían el contenedor viejo y el nuevo, y el viejo fallaría durante el cambio.
 
 > **IMPORTANTE sobre el symlink**: La imagen incluye el enlace inmutable `public/storage → /var/www/html/storage/app/public`. En cada arranque, el startup script crea el directorio de destino dentro del volumen y verifica el enlace; nunca escribe en `public`.
 
@@ -326,6 +326,16 @@ psql -U $POSTGRES_USER -d agc < /tmp/agc_backup_local.sql
 ## Deploys automáticos (CD)
 
 ### Migraciones en cada deploy
+
+> **Ejecuta las migraciones nuevas antes de desplegar, nunca después.** Mientras quede una pendiente, el contenedor nuevo no llega a `healthy`: no recibe tráfico, se detiene tras varios intentos y la web puede quedar caída.
+
+En Dokploy, el contenedor en marcha todavía no contiene el archivo de la migración. Descárgalo dentro de ese contenedor desde el commit que se va a desplegar y ejecuta solo ese archivo:
+
+```bash
+php -r 'copy("https://raw.githubusercontent.com/yusney/agc-assessors/<COMMIT>/database/migrations/<ARCHIVO>.php", "/tmp/<ARCHIVO>.php");' && php artisan migrate --force --realpath --path=/tmp/<ARCHIVO>.php
+```
+
+Despliega solo si termina en `DONE`.
 
 Antes de enviar tráfico al nuevo digest o ejecutar el redeploy:
 

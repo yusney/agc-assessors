@@ -20,9 +20,9 @@
             ],
             [
                 'icon'        => 'history',
-                'title_ca'    => '+25 anys',
-                'title_es'    => '+25 años',
-                'title_en'    => '+25 years',
+                'title_ca'    => '+30 anys',
+                'title_es'    => '+30 años',
+                'title_en'    => '+30 years',
                 'subtitle_ca' => "d'experiència professional",
                 'subtitle_es' => 'de experiencia profesional',
                 'subtitle_en' => 'of professional experience',

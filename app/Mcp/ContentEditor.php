@@ -45,6 +45,7 @@ final class ContentEditor
                     FieldRules::fail($path, 'cannot be changed. Use get-content to see the fields.');
                 }
                 $this->assertListItemExists($values, $path);
+                $this->assertSameShape($values, $path);
 
                 $before = Arr::get($values, $path);
                 $after = FieldRules::clean($type, $id, $path, $value);
@@ -109,6 +110,9 @@ final class ContentEditor
                 }
                 if ($entry['added'] && ! $this->isLastItem($values, $path)) {
                     FieldRules::fail($path, 'other items were added later, so it cannot be undone.');
+                }
+                if ($path === 'published' && $entry['before'] === true && $record->updated_at?->gt($change->created_at)) {
+                    FieldRules::fail($path, 'the content was edited later, so only a person can publish it again, in the panel.');
                 }
                 $entry['added'] || $entry['before'] === null
                     ? Arr::forget($values, $path)
@@ -245,6 +249,22 @@ final class ContentEditor
             if (ctype_digit($segment) && ! Arr::has($values, implode('.', array_slice($segments, 0, $i + 1)))) {
                 FieldRules::fail($path, 'this list has no such item.');
             }
+        }
+    }
+
+    /**
+     * Old settings may hold one text where newer ones hold one per language.
+     * Writing the other form would lose the rest.
+     *
+     * @param  array<array-key, mixed>  $values
+     */
+    private function assertSameShape(array $values, string $path): void
+    {
+        is_array(Arr::get($values, $path)) && FieldRules::fail($path, 'has one text per language, for example '.$path.'.es.');
+
+        $parent = self::split($path)[0];
+        if ($parent !== '' && ! is_array(Arr::get($values, $parent) ?? [])) {
+            FieldRules::fail($path, "is a single text for every language: use {$parent}.");
         }
     }
 

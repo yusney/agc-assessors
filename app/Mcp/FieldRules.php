@@ -6,6 +6,7 @@ namespace App\Mcp;
 
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerAction;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /** Checks a value before it reaches the public site. */
@@ -20,6 +21,21 @@ final class FieldRules
         'label_ca', 'label_es', 'label_en', '*.title_ca', '*.title_es', '*.title_en',
         'nav_links.*.label_ca', 'nav_links.*.label_es', 'nav_links.*.label_en',
         'legal_links.*.label_ca', 'legal_links.*.label_es', 'legal_links.*.label_en', 'benefits.*.title.ca',
+    ];
+
+    /** The settings pages ask for these texts in the three languages. */
+    private const REQUIRED_SETTINGS = ['title.*', 'hero_title.*', 'benefits.*.title.*'];
+
+    /** The panel only accepts complete addresses here. */
+    private const ABSOLUTE_LINKS = ['social_networks', 'trust_bar', 'careers_page'];
+
+    private const MAX_LENGTH_BY_PATH = [
+        'settings.stats.*.value' => 50,
+        'settings.testimonials.*.name' => 100,
+        'settings.testimonials.*.role' => 100,
+        'settings.testimonials.*.company' => 100,
+        'settings.testimonials.*.text' => 500,
+        'settings.testimonials.*.initials' => 3,
     ];
 
     private const MAX_LENGTH = [
@@ -64,15 +80,22 @@ final class FieldRules
 
         $isLink = in_array($name, ['url', 'cta_url', 'secondary_cta_url', 'hero_cta_url'], true);
         $required = ContentType::matches($path, self::REQUIRED)
+            || ($type === ContentCatalog::SETTING && ContentType::matches($path, self::REQUIRED_SETTINGS))
             || ($name === 'url' && $id !== 'trust_bar');
 
         $value === '' && $required && self::fail($path, 'cannot be empty.');
-        $max = $isLink ? 500 : (self::MAX_LENGTH[$name] ?? 255);
+        $max = self::MAX_LENGTH[$name] ?? 255;
+        foreach (self::MAX_LENGTH_BY_PATH as $field => $length) {
+            $max = ContentType::matches($path, [$field]) ? $length : $max;
+        }
         mb_strlen($value) <= $max || self::fail($path, "cannot be longer than {$max} characters.");
         preg_match('/<[a-z!\/?]/i', $value) !== 1 || self::fail($path, 'is plain text and cannot contain HTML.');
 
         if ($isLink && $value !== '' && preg_match('~^(?:/(?![/\\\\])|\#|https?://[^\s/]|mailto:|tel:)[^\s\\\\]*$~i', $value) !== 1) {
             self::fail($path, 'must be a path of the site such as /contacte, or an https, mailto or tel link.');
+        }
+        if ($isLink && $value !== '' && in_array($id, self::ABSOLUTE_LINKS, true) && filter_var($value, FILTER_VALIDATE_URL) === false) {
+            self::fail($path, 'must be a complete address such as https://example.com.');
         }
         if (in_array($name, ['email', 'email_public'], true) && $value !== '' && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
             self::fail($path, 'must be an email address.');
@@ -87,23 +110,29 @@ final class FieldRules
         throw ValidationException::withMessages([$path => "{$path}: {$message}"]);
     }
 
-    /** What the editor of the panel can produce: no scripts, styles, forms or frames. */
+    /** Keeps what the editor of the panel writes. Unknown elements lose the tag, not the text. */
     private static function sanitizer(): HtmlSanitizer
     {
         $config = (new HtmlSanitizerConfig)
+            ->defaultAction(HtmlSanitizerAction::Block)
+            ->allowSafeElements()
             ->allowRelativeLinks()
             ->allowRelativeMedias()
             ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
             ->allowMediaSchemes(['http', 'https'])
-            ->allowElement('a', ['href', 'target', 'rel', 'title'])
-            ->allowElement('img', ['src', 'alt', 'title', 'width', 'height', 'data-id'])
-            ->allowElement('ol', ['start'])
-            ->allowElement('th', ['colspan', 'rowspan'])
-            ->allowElement('td', ['colspan', 'rowspan'])
+            ->allowAttribute('target', 'a')
+            ->allowAttribute('rel', 'a')
+            ->allowAttribute('width', 'img')
+            ->allowAttribute('height', 'img')
+            ->dropAttribute('id', '*')
+            ->withAttributeSanitizer(new EditorAttributes)
             ->withMaxInputLength(-1);
 
-        foreach (['p', 'br', 'hr', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'small', 'ul', 'li', 'blockquote', 'pre', 'code', 'figure', 'figcaption', 'table', 'thead', 'tbody', 'tr'] as $element) {
-            $config = $config->allowElement($element);
+        foreach (['class', 'style', 'data-color', 'data-cols', 'data-col-span', 'data-from-breakpoint', 'data-id', 'data-type'] as $attribute) {
+            $config = $config->allowAttribute($attribute, '*');
+        }
+        foreach (['script', 'style', 'template', 'noscript', 'iframe', 'object', 'embed', 'svg', 'math', 'form', 'input', 'button', 'select', 'textarea', 'dialog'] as $element) {
+            $config = $config->dropElement($element);
         }
 
         return new HtmlSanitizer($config);

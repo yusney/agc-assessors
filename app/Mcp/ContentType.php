@@ -70,7 +70,7 @@ final readonly class ContentType
         // At the end * is a language, elsewhere a list position.
         $patterns = array_map(fn (string $field): string => str_replace(
             ['LANGUAGE', '\*'],
-            ['(?:ca|es|en)', '[^.]+'],
+            ['(?:ca|es|en)', '(?:0|[1-9][0-9]*)'],
             preg_quote((string) preg_replace('/\.\*$/', '.LANGUAGE', $field), '/'),
         ), $fields);
 

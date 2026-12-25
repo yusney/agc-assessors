@@ -16,6 +16,7 @@ use AGC\Infrastructure\Persistence\Eloquent\Models\PageModel;
 use AGC\Infrastructure\Persistence\Eloquent\Models\ServiceModel;
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use AGC\Infrastructure\Persistence\Eloquent\Models\TeamMemberModel;
+use App\Mcp\FieldRules;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
@@ -100,6 +101,11 @@ final class McpWriteTest extends McpTestCase
     #[TestWith(['home_section', ['settings.stats.1' => ['value' => '1']]])]
     #[TestWith(['home_section', ['settings.stats' => []]])]
     #[TestWith(['home_section', ['settings.stats_design' => 'other']])]
+    #[TestWith(['home_section', ['settings.stats.x.value' => '1']])]
+    #[TestWith(['home_section', ['settings.stats.-1.value' => '1']])]
+    #[TestWith(['home_section', ['settings.stats.00.value' => '1']])]
+    #[TestWith(['home_section', ['settings.stats.١.value' => '1']])]
+    #[TestWith(['home_section', ['settings.stats.0.value' => 'This figure is far too long for the statistics section']])]
     #[TestWith(['news', ['published' => true]])]
     public function test_invalid_changes_are_refused_and_save_nothing(string $type, array $changes): void
     {
@@ -132,6 +138,56 @@ final class McpWriteTest extends McpTestCase
         foreach (['script', 'iframe', 'onclick', 'onerror', 'javascript', 'style'] as $bad) {
             $this->assertStringNotContainsString($bad, $saved);
         }
+    }
+
+    public function test_the_format_of_the_panel_editor_is_kept(): void
+    {
+        $html = '<h1>Uno</h1><h5>Cinco</h5><p style="text-align: center">Centro <span class="color" data-color="red" style="--color: #ff0000; --dark-color: #ff0000">rojo</span></p>'
+            .'<div class="grid-layout" data-cols="2" style="--cols: repeat(2, minmax(0, 1fr))"><div class="grid-layout-col" data-col-span="1" style="--col-span: span 1 / span 1"><p>A</p></div></div>'
+            .'<table><tbody><tr><td colspan="2" rowspan="1">B</td></tr></tbody></table><pre><code>c</code></pre><p><a target="_blank" rel="noopener" href="https://x.example">link</a></p>';
+        $this->assertSame($html, FieldRules::clean('news', '1', 'body.ca', $html));
+
+        $unsafe = FieldRules::clean('news', '1', 'body.ca', '<custom-box>texto</custom-box><p class="fixed color inset-0" style="position: fixed; text-align: end; --color: url(https://evil.example)" id="x">b</p><form>f</form>');
+        $this->assertSame('texto<p class="color" style="text-align: end">b</p>', $unsafe);
+    }
+
+    public function test_a_setting_keeps_its_shape(): void
+    {
+        $write = fn (string $id, array $changes): bool => $this->write('update-content', ['type' => 'setting', 'id' => $id, 'changes' => $changes])['error'];
+
+        SiteSetting::set('footer', ['description' => self::TEXT]);
+        $this->assertTrue($write('footer', ['description' => 'solo']));
+        SiteSetting::set('footer', ['description' => 'Texto antiguo']);
+        $this->assertTrue($write('footer', ['description.es' => 'nuevo']));
+        $this->assertSame(['description' => 'Texto antiguo'], SiteSetting::get('footer'));
+        $this->assertFalse($write('footer', ['description' => 'Texto nuevo']));
+
+        $social = [['platform' => 'linkedin', 'url' => 'https://a.example', 'is_active' => true]];
+        SiteSetting::set('social_networks', $social);
+        foreach ([['x.url' => 'https://b.example'], ['1.url' => 'https://b.example'], ['0.url' => '/contacte'], ['0.url' => '']] as $changes) {
+            $this->assertTrue($write('social_networks', $changes));
+        }
+        $this->assertSame($social, SiteSetting::get('social_networks'));
+        $this->assertFalse($write('social_networks', ['0.url' => 'https://b.example']));
+    }
+
+    public function test_undo_never_publishes_what_a_person_edited_later(): void
+    {
+        $page = PageModel::create(['slug' => 'p', 'title' => self::TEXT, 'content' => self::TEXT, 'published' => true]);
+        $id = $this->write('update-content', ['type' => 'page', 'id' => (string) $page->id, 'changes' => ['published' => false]])['data']['change_id'];
+        $this->travel(1)->minutes();
+        $page->refresh()->setTranslation('content', 'ca', 'Esborrany')->save();
+
+        $this->assertTrue($this->write('undo-change', ['change_id' => $id])['error']);
+        $this->assertFalse($page->refresh()->published);
+    }
+
+    public function test_links_fit_in_the_database(): void
+    {
+        $section = HomeSection::create(['type' => 'intro', 'slug' => 'i', 'title' => self::TEXT, 'sort_order' => 1, 'is_active' => true]);
+        $write = fn (string $url): bool => $this->write('update-content', ['type' => 'home_section', 'id' => (string) $section->id, 'changes' => ['cta_url' => $url]])['error'];
+        $this->assertTrue($write('/'.str_repeat('a', 255)));
+        $this->assertFalse($write('/'.str_repeat('a', 254)));
     }
 
     public function test_a_figure_and_a_badge_can_be_added_and_undone(): void

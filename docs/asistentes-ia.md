@@ -45,10 +45,10 @@ Con permiso de cambio, puede editar los textos anteriores y ocultar contenido. *
 | Borrar | No es posible. Solo se puede ocultar. |
 | Fotos, iconos, diseños y direcciones de las páginas | Solo se cambian en el panel. |
 | Listas | Puede añadir una cifra a las estadísticas o un distintivo a la franja de confianza. En las demás listas solo edita lo que ya existe. |
-| Textos con formato | Se eliminan scripts, estilos, formularios y marcos. |
+| Textos con formato | Se conserva el formato del editor del panel. Se eliminan scripts, formularios, marcos y estilos que no ofrece ese editor. |
 
 ## Revisar y deshacer
 
-Cada cambio queda en **Sistema → Cambios de asistentes**, con la fecha, el acceso usado y el texto de antes y de después. **Deshacer** recupera el texto anterior. Si alguien volvió a cambiar ese mismo texto después, no se deshace, para no perder el cambio más reciente.
+Cada cambio queda en **Sistema → Cambios de asistentes**, con la fecha, el acceso usado y el texto de antes y de después. **Deshacer** recupera el texto anterior. Si alguien volvió a cambiar ese mismo texto después, no se deshace, para no perder el cambio más reciente. Tampoco vuelve a publicar una noticia o página que alguien editó después de ocultarla: eso lo hace una persona.
 
 Un asistente lee textos escritos por otras personas. Revisa el historial después de pedirle cambios y anula el acceso si ves algo que no pediste.

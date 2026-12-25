@@ -190,7 +190,7 @@ return [
     'trust' => [
         'une_title' => 'UNE 420001',
         'une_subtitle' => 'Qualitat certificada',
-        'experience_title' => '+25 anys',
+        'experience_title' => '+30 anys',
         'experience_subtitle' => 'd\'experiència professional',
     ],
     'stats' => [

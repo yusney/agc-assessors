@@ -97,7 +97,6 @@
     @include('public.components.trust-bar')
 
     @include('public.components.footer')
-    @include('public.components.cookie-banner')
 
     @stack('scripts')
 </body>

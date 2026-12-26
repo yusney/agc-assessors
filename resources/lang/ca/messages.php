@@ -67,7 +67,7 @@ return [
         'filter_all' => 'Tot',
         'empty' => 'Pròximament publicarem continguts.',
         'read_more' => 'Llegir més',
-        'load_more' => 'Carregar més',
+        'load_more' => 'Veure més notícies',
         'loading' => 'Carregant...',
         'no_more' => 'No hi ha més notícies',
         'read_time' => '5 min de lectura',

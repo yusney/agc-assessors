@@ -67,7 +67,7 @@ return [
         'filter_all' => 'All',
         'empty' => 'Content coming soon.',
         'read_more' => 'Read more',
-        'load_more' => 'Load more',
+        'load_more' => 'See more news',
         'loading' => 'Loading...',
         'no_more' => 'No more news',
         'read_time' => '5 min read',

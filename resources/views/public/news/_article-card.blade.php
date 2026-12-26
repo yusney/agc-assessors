@@ -19,7 +19,7 @@
             </span>
             <span class="text-[#E2E8F0]">•</span>
             <time class="text-[13px] text-[#5c5f61]">
-                {{ $article->publishedAt()?->format('d M Y') }}
+                {{ $article->publishedAt() ? App\Support\LocalizedDate::long($article->publishedAt()) : '' }}
             </time>
         </div>
         <h2 class="font-headline text-[24px] text-[#0f172a] font-semibold leading-tight line-clamp-3 mb-3

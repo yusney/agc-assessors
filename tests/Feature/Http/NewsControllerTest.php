@@ -6,6 +6,7 @@ namespace Tests\Feature\Http;
 
 use AGC\Infrastructure\Persistence\Eloquent\Models\NewsModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class NewsControllerTest extends TestCase
@@ -30,7 +31,36 @@ final class NewsControllerTest extends TestCase
         }
     }
 
-    private function createArticle(string $slug, bool $published): void
+    /** @return iterable<string, array{0: string, 1: string, 2?: string}> */
+    public static function localizedDates(): iterable
+    {
+        yield 'Catalan' => ['', '18 d\'abril de 2026'];
+        yield 'Catalan consonant' => ['', '3 de març de 2026', '2026-03-03 10:00:00'];
+        yield 'Spanish' => ['/es', '18 de abril de 2026'];
+        yield 'English' => ['/en', 'April 18, 2026'];
+    }
+
+    #[DataProvider('localizedDates')]
+    public function test_article_date_is_written_in_the_page_language(string $prefix, string $date, string $publishedAt = '2026-04-18 10:00:00'): void
+    {
+        $this->createArticle('dated-article', true, $publishedAt);
+
+        foreach (['/actualitat', '/actualitat/dated-article'] as $path) {
+            $this->get($prefix.$path)->assertOk()->assertSee($date);
+        }
+    }
+
+    public function test_article_title_is_not_drawn_over_the_photo(): void
+    {
+        $this->createArticle('published-article', true);
+
+        $html = (string) $this->get('/actualitat/published-article')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('bg-black/40', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
+
+    private function createArticle(string $slug, bool $published, ?string $publishedAt = null): void
     {
         // Quietly: the saved hook builds a PostgreSQL-only search vector.
         (new NewsModel)->forceFill([
@@ -41,7 +71,7 @@ final class NewsControllerTest extends TestCase
             'seo_title' => [],
             'seo_description' => [],
             'published' => $published,
-            'published_at' => $published ? now() : null,
+            'published_at' => $published ? ($publishedAt ?? now()) : null,
         ])->saveQuietly();
     }
 }

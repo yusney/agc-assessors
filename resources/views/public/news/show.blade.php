@@ -30,39 +30,32 @@
      ">
 </div>
 
-{{-- Hero image 70vh --}}
-<div class="relative w-full h-[70vh] min-h-[500px] bg-[#e7e8ef] mt-0">
-    <div class="absolute inset-0 bg-black/40 z-10"></div>
-    @if($article->coverUrl())
-        <img src="{{ $article->coverUrl() }}"
-             alt="{{ $article->title()->get(app()->getLocale()) }}"
-             class="absolute inset-0 w-full h-full object-cover">
-    @else
-        <div class="absolute inset-0 bg-gradient-to-br from-[#e7e8ef] to-[#c2c6d3]"></div>
-    @endif
-    <div class="absolute bottom-0 left-0 w-full z-20
-                bg-gradient-to-t from-[#f9f9ff] to-transparent pt-32 pb-12">
-        <div class="max-w-[720px] mx-auto px-6 md:px-0 text-center">
-            <div class="flex items-center justify-center gap-2 mb-6">
-                <span class="inline-flex items-center px-3 py-1 rounded-full
-                             border border-[#00346f]/30 bg-[#f9f9ff]/80 backdrop-blur-sm
-                             text-[#00346f] text-[13px] font-semibold uppercase tracking-wider">
-                    {{ __('messages.nav.news') }}
-                </span>
-            </div>
-            <h1 class="font-headline text-[36px] md:text-[56px] lg:text-[64px] leading-[1.05] tracking-[-0.02em] text-[#0f172a] mb-4">
-                {{ $article->title()->get(app()->getLocale()) }}
-            </h1>
-            <div class="flex items-center justify-center gap-2 text-[#5c5f61] text-[13px] uppercase tracking-widest">
-                @if($article->publishedAt())
-                    <time>{{ $article->publishedAt()->format('d \d\e F, Y') }}</time>
-                    <span class="w-1 h-1 rounded-full bg-[#E2E8F0]"></span>
-                @endif
-                <span>{{ __('messages.news.read_time') }}</span>
-            </div>
-        </div>
-    </div>
+{{-- Cover --}}
+@if($article->coverUrl())
+<div class="w-full h-[45vh] min-h-[260px] max-h-[460px] bg-[#e7e8ef]">
+    <img src="{{ $article->coverUrl() }}"
+         alt="{{ $article->title()->get(app()->getLocale()) }}"
+         class="w-full h-full object-cover">
 </div>
+@endif
+
+{{-- Title --}}
+<header class="max-w-[900px] mx-auto px-6 pt-12 text-center">
+    <span class="inline-flex items-center px-3 py-1 mb-6 rounded-full
+                 border border-[#00346f]/30 text-[#00346f] text-[13px] font-semibold uppercase tracking-wider">
+        {{ __('messages.nav.news') }}
+    </span>
+    <h1 class="font-headline text-[32px] md:text-[48px] leading-[1.15] tracking-tight font-bold text-[#1E293B] mb-4">
+        {{ $article->title()->get(app()->getLocale()) }}
+    </h1>
+    <div class="flex items-center justify-center gap-2 text-[#5c5f61] text-[14px]">
+        @if($article->publishedAt())
+            <time datetime="{{ $article->publishedAt()->format('Y-m-d') }}">{{ App\Support\LocalizedDate::long($article->publishedAt()) }}</time>
+            <span class="w-1 h-1 rounded-full bg-[#5c5f61]"></span>
+        @endif
+        <span>{{ __('messages.news.read_time') }}</span>
+    </div>
+</header>
 
 {{-- Article body — two-column: sticky share sidebar + article --}}
 <main class="pb-32">

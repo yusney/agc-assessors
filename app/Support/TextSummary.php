@@ -15,6 +15,24 @@ final class TextSummary
         return $intro !== '' ? $intro : self::plain($html);
     }
 
+    /**
+     * Separates the first paragraph, shown as the introduction, from the rest.
+     * It stays in place when it holds a link, which plain text would lose.
+     *
+     * @return array{string, string}
+     */
+    public static function splitIntroduction(string $html): array
+    {
+        if (preg_match('/^\s*<p\b[^>]*>(.*?)<\/p>(.*)$/is', $html, $parts) !== 1 || stripos($parts[1], '<a') !== false) {
+            return ['', $html];
+        }
+
+        $introduction = self::plain($parts[1]);
+        $rest = $parts[2];
+
+        return $introduction === '' ? ['', $html] : [$introduction, self::plain($rest) === '' && stripos($rest, '<img') === false ? '' : $rest];
+    }
+
     private static function plain(string $html): string
     {
         $spaced = (string) preg_replace('/<(br|\/p|\/li|\/h[1-6]|\/div)\b[^>]*>/i', '$0 ', $html);

@@ -60,6 +60,33 @@ final class NewsControllerTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
     }
 
+    public function test_news_list_links_to_the_older_articles(): void
+    {
+        foreach (range(1, 8) as $day) {
+            $this->createArticle("article-$day", true, "2026-04-0$day 10:00:00");
+        }
+
+        foreach (['' => 'Veure més notícies', '/es' => 'Ver más noticias', '/en' => 'See more news'] as $prefix => $label) {
+            $this->get($prefix.'/actualitat')
+                ->assertOk()
+                ->assertSee($label)
+                ->assertSee($prefix.'/actualitat?page=2"', false)
+                ->assertDontSee('/actualitat/article-1"', false);
+
+            $this->get($prefix.'/actualitat?page=2')
+                ->assertOk()
+                ->assertSee('/actualitat/article-1"', false)
+                ->assertDontSee($label);
+        }
+    }
+
+    public function test_short_news_list_has_no_more_button(): void
+    {
+        $this->createArticle('only-article', true);
+
+        $this->get('/es/actualitat')->assertOk()->assertDontSee('Ver más noticias');
+    }
+
     private function createArticle(string $slug, bool $published, ?string $publishedAt = null): void
     {
         // Quietly: the saved hook builds a PostgreSQL-only search vector.

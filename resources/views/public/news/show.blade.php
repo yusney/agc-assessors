@@ -32,10 +32,10 @@
 
 {{-- Cover --}}
 @if($article->coverUrl())
-<div class="w-full h-[45vh] min-h-[260px] max-h-[460px] bg-[#e7e8ef]">
+<div class="max-w-[900px] mx-auto px-6 pt-8">
     <img src="{{ $article->coverUrl() }}"
          alt="{{ $article->title()->get(app()->getLocale()) }}"
-         class="w-full h-full object-cover">
+         class="w-full aspect-[16/9] object-cover rounded-2xl bg-[#e7e8ef]">
 </div>
 @endif
 

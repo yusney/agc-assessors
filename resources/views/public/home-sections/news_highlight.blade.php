@@ -41,7 +41,7 @@
                         {{ $article->excerpt()->get(app()->getLocale()) }}
                     </p>
                     <div class="flex items-center justify-between mt-auto pt-6 border-t border-[#E2E8F0]">
-                        <span class="text-[14px] text-[#64748B] font-medium">{{ $article->publishedAt()?->format('d M Y') }}</span>
+                        <span class="text-[14px] text-[#64748B] font-medium">{{ $article->publishedAt() ? App\Support\LocalizedDate::long($article->publishedAt()) : '' }}</span>
                         <span class="material-symbols-outlined text-[#64748B] group-hover:text-[#00346f] transition-colors">&#xf8ce;</span>
                     </div>
                 </div>

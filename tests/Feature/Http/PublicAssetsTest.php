@@ -149,13 +149,4 @@ final class PublicAssetsTest extends TestCase
             $this->assertStringContainsString('<svg', view('public.components.social-icon', ['platform' => $platform])->render());
         }
     }
-
-    public function test_cookie_toggles_have_valid_expressions(): void
-    {
-        $html = view('public.components.cookie-banner')->render();
-
-        foreach (['analytics', 'marketing'] as $category) {
-            $this->assertStringContainsString(":class=\"preferences.{$category} ? 'bg-[#00346f]' : 'bg-[#CBD5E1]'\"", $html);
-        }
-    }
 }

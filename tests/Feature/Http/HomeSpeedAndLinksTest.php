@@ -39,7 +39,6 @@ final class HomeSpeedAndLinksTest extends TestCase
         $this->assertStringContainsString('action="https://agc.test'.$prefix.'/search"', $html);
         $this->assertStringContainsString('href="https://agc.test'.$prefix.'/search"', $html);
         $this->assertStringContainsString('href="https://agc.test'.$prefix.'/newsletter/unsubscribe"', $html);
-        $this->assertStringContainsString('href="https://agc.test'.$prefix.'/pages/cookie-policy"', $html);
         $this->assertStringContainsString('href="'.$prefix.'/pages/legal-notice"', $html);
         $this->assertStringContainsString('agc.test'.$prefix.'/search?q=', str_replace('\/', '/', $html));
     }
@@ -110,11 +109,22 @@ final class HomeSpeedAndLinksTest extends TestCase
         }
     }
 
-    public function test_cookie_notice_does_not_wait_for_the_javascript_bundle(): void
+    /** The site only sets its own technical cookies, which need no consent (LSSI art. 22.2). */
+    #[DataProvider('locales')]
+    public function test_pages_do_not_ask_for_cookie_consent_and_link_the_policy(string $page, string $prefix): void
     {
-        $html = view('public.components.cookie-banner')->render();
+        SiteSetting::set('footer', ['legal_links' => [['label_ca' => 'Cookies', 'url' => '/pages/cookie-policy']]]);
 
-        $this->assertMatchesRegularExpression('/id="cookie-banner".*<script>[^<]*cookie-banner[^<]*style\.display/s', $html);
+        $response = $this->get($page)->assertOk();
+        $html = (string) $response->getContent();
+
+        $this->assertStringNotContainsStringIgnoringCase('cookieConsent', $html);
+        $this->assertStringNotContainsString('id="cookie-banner"', $html);
+        $this->assertStringContainsString('href="'.$prefix.'/pages/cookie-policy"', $html);
+        $this->assertEqualsCanonicalizing(
+            ['XSRF-TOKEN', config('session.cookie')],
+            array_map(static fn ($cookie): string => $cookie->getName(), $response->headers->getCookies()),
+        );
     }
 
     public function test_menus_stay_closed_until_the_javascript_starts(): void

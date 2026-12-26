@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use AGC\Infrastructure\Persistence\Eloquent\Models\ContactMessage;
 use AGC\Infrastructure\Persistence\Eloquent\Models\SiteSetting;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactFormMail;
 use App\Support\LocalizedUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
@@ -55,11 +57,19 @@ final class ContactController extends Controller
             $destinations = [(string) config('mail.from.address', 'info@agcassessors.com')];
         }
 
-        try {
+        // The panel and the email back each other up: one of them is enough.
+        $stored = rescue(static fn () => ContactMessage::create(Arr::except($data, 'privacy')));
+        $emailed = rescue(static function () use ($destinations, $data): bool {
             Mail::to($destinations)->send(new ContactFormMail($data));
-        } catch (\Exception $e) {
-            report($e);
 
+            return true;
+        }, false);
+
+        if ($stored !== null && $emailed) {
+            rescue(static fn () => $stored->update(['email_sent' => true]));
+        }
+
+        if ($stored === null && ! $emailed) {
             return redirect()->to(LocalizedUrl::to('/contacte'))->with('error', __('messages.contact.email_failed'))->withInput();
         }
 

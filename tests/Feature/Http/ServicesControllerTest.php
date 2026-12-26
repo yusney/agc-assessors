@@ -6,6 +6,7 @@ namespace Tests\Feature\Http;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class ServicesControllerTest extends TestCase
@@ -47,7 +48,45 @@ final class ServicesControllerTest extends TestCase
         }
     }
 
-    private function createService(string $slug, bool $active = true): void
+    public function test_service_introduction_is_shown_only_once(): void
+    {
+        $intro = str_repeat('Introducción larga del servicio. ', 12);
+        $this->createService('servei', description: '<p><br />A <strong>AGC</strong> '.$intro.'</p><p>Segundo párrafo.</p><ul><li>Punto</li></ul>');
+
+        $html = strip_tags((string) preg_replace('/<head>.*<\/head>/s', '', (string) $this->get('/es/serveis/servei')->assertOk()->getContent()));
+
+        $this->assertSame(12, substr_count($html, 'Introducción larga del servicio.'));
+        $this->assertSame(1, substr_count($html, 'Segundo párrafo.'));
+        $this->assertSame(1, substr_count($html, 'Punto'));
+    }
+
+    public function test_service_with_a_single_paragraph_has_no_empty_section(): void
+    {
+        $this->createService('servei');
+
+        $this->get('/es/serveis/servei')->assertOk()
+            ->assertSee('Descripción de prueba.')
+            ->assertDontSee('id="content"', false)
+            ->assertDontSee('href="#content"', false);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function descriptionsWithoutPlainIntroduction(): iterable
+    {
+        yield 'link' => ['<p>Entra en <a href="https://example.com">la plataforma</a>.</p><p>Fin.</p>'];
+        yield 'list first' => ['<ul><li>Punto</li></ul><p>Fin.</p>'];
+        yield 'plain text' => ['Texto suelto'];
+    }
+
+    #[DataProvider('descriptionsWithoutPlainIntroduction')]
+    public function test_description_that_cannot_be_split_stays_complete(string $description): void
+    {
+        $this->createService('servei', description: $description);
+
+        $this->get('/es/serveis/servei')->assertOk()->assertSee($description, false);
+    }
+
+    private function createService(string $slug, bool $active = true, string $description = '<p>Descripción de prueba.</p>'): void
     {
         DB::table('services')->insert([
             'slug' => $slug,
@@ -58,7 +97,7 @@ final class ServicesControllerTest extends TestCase
             ]),
             'description' => json_encode([
                 'ca' => '<p>Descripció de prova.</p>',
-                'es' => '<p>Descripción de prueba.</p>',
+                'es' => $description,
                 'en' => '<p>Test description.</p>',
             ]),
             'seo_title' => json_encode([]),

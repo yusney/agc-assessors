@@ -10,6 +10,7 @@ use AGC\Filament\Pages\SeoSettingsPage;
 use AGC\Filament\Pages\SocialMediaSettingsPage;
 use AGC\Filament\Pages\TrustBarSettingsPage;
 use AGC\Filament\Pages\WorkWithUsSettingsPage;
+use AGC\Filament\Resources\ContactMessageResource;
 use AGC\Filament\Resources\HomeSectionResource;
 use AGC\Filament\Resources\JobApplicationResource;
 use AGC\Filament\Resources\McpChangeResource;
@@ -91,6 +92,7 @@ final class AdminPanelProvider extends PanelProvider
                 NewsResource::class,
                 ServiceResource::class,
                 TeamMemberResource::class,
+                ContactMessageResource::class,
                 JobApplicationResource::class,
                 NewsletterSubscriberResource::class,
                 MenuItemResource::class,

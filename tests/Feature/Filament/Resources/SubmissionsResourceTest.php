@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Filament\Resources;
 
+use AGC\Filament\Resources\ContactMessageResource;
+use AGC\Filament\Resources\ContactMessageResource\Pages\ListContactMessages;
+use AGC\Filament\Resources\ContactMessageResource\Pages\ViewContactMessage;
 use AGC\Filament\Resources\JobApplicationResource;
 use AGC\Filament\Resources\JobApplicationResource\Pages\ListJobApplications;
 use AGC\Filament\Resources\JobApplicationResource\Pages\ViewJobApplication;
 use AGC\Filament\Resources\NewsletterSubscriberResource;
 use AGC\Filament\Resources\NewsletterSubscriberResource\Pages\ListNewsletterSubscribers;
+use AGC\Infrastructure\Persistence\Eloquent\Models\ContactMessage;
 use AGC\Infrastructure\Persistence\Eloquent\Models\JobApplication;
 use AGC\Infrastructure\Persistence\Eloquent\Models\NewsletterSubscriberModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,12 +46,21 @@ final class SubmissionsResourceTest extends TestCase
         ]);
     }
 
+    private function contactMessage(bool $emailSent = true): ContactMessage
+    {
+        return ContactMessage::create([
+            'name' => 'Pere', 'email' => 'pere@example.com', 'subject' => 'Consulta', 'message' => 'Bon dia', 'email_sent' => $emailSent,
+        ]);
+    }
+
     public function test_only_super_admin_can_see_personal_data_by_default(): void
     {
         $urls = [
             JobApplicationResource::getUrl('index', panel: 'admin'),
             JobApplicationResource::getUrl('view', ['record' => $this->application()], panel: 'admin'),
             NewsletterSubscriberResource::getUrl('index', panel: 'admin'),
+            ContactMessageResource::getUrl('index', panel: 'admin'),
+            ContactMessageResource::getUrl('view', ['record' => $this->contactMessage()], panel: 'admin'),
         ];
 
         foreach (['viewer', 'editor', 'manager'] as $role) {
@@ -100,5 +113,33 @@ final class SubmissionsResourceTest extends TestCase
             ->filterTable('is_active', true)
             ->assertCanSeeTableRecords([$active])
             ->assertCanNotSeeTableRecords([$inactive]);
+    }
+
+    public function test_opening_a_contact_message_marks_it_as_read(): void
+    {
+        $this->actingAs($this->userWithRole('super_admin'));
+        $message = $this->contactMessage();
+        $other = $this->contactMessage(emailSent: false);
+        $this->assertSame('2', ContactMessageResource::getNavigationBadge());
+
+        Livewire::test(ViewContactMessage::class, ['record' => $message->id])->assertSee('Bon dia');
+
+        $this->assertNotNull($message->refresh()->read_at);
+        $this->assertSame('1', ContactMessageResource::getNavigationBadge());
+        Livewire::test(ListContactMessages::class)
+            ->filterTable('read_at', false)
+            ->assertCanSeeTableRecords([$other])
+            ->assertCanNotSeeTableRecords([$message]);
+    }
+
+    public function test_contact_messages_can_be_deleted(): void
+    {
+        $this->actingAs($this->userWithRole('super_admin'));
+        $message = $this->contactMessage();
+
+        Livewire::test(ListContactMessages::class)->callTableAction('delete', $message);
+
+        $this->assertModelMissing($message);
+        $this->assertNull(ContactMessageResource::getNavigationBadge());
     }
 }

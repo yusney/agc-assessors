@@ -72,22 +72,23 @@
                 </h1>
 
                 @php
-                    $desc = $service->description()->get(app()->getLocale());
-                    $excerpt = Str::limit(App\Support\TextSummary::of($desc), 200);
+                    [$introduction, $body] = App\Support\TextSummary::splitIntroduction($service->description()->get($locale));
                 @endphp
 
-                @if($excerpt)
+                @if($introduction !== '')
                 <p class="text-[#64748B] text-[18px] md:text-[20px] leading-relaxed font-light max-w-[480px] mb-8
                           animate-fade-in-up delay-300">
-                    {{ $excerpt }}
+                    {{ $introduction }}
                 </p>
                 @endif
 
+                @if($body !== '')
                 <a href="#content" class="inline-flex items-center gap-2 text-[#00346f] font-medium text-[15px]
                    hover:gap-3 transition-all animate-fade-in-up delay-400">
                     {{ __('messages.services.cta') }}
                     <span class="material-symbols-outlined text-[18px]">&#xe5db;</span>
                 </a>
+                @endif
             </div>
 
             {{-- Image with animation --}}
@@ -111,6 +112,7 @@
 </section>
 
 {{-- CONTENT SECTION --}}
+@if($body !== '')
 <section class="w-full bg-white" id="content">
     <article class="max-w-[720px] mx-auto px-6 md:px-8 py-16 md:py-24">
 
@@ -132,11 +134,12 @@
                     prose-blockquote:text-[#1E293B] prose-blockquote:font-medium
                     prose-blockquote:italic prose-blockquote:my-10
                     prose-img:rounded-xl prose-img:shadow-md">
-            {!! $desc !!}
+            {!! $body !!}
         </div>
 
     </article>
 </section>
+@endif
 
 {{-- CTA SECTION --}}
 <section class="w-full bg-white border-t border-[#E2E8F0]">
